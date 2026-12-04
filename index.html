@@ -33,7 +33,7 @@ footer{color:var(--muted);font-size:11px;line-height:1.9;margin:18px 4px}
 <h2>ادامه چرخش‌ها</h2><div class="hint">بعد از ثبت سابقه اولیه، هر بار فقط عدد تازه‌ای را که چرخ نشان می‌دهد وارد کن.</div>
 <input id="nextNum" inputmode="numeric" placeholder="عدد یا اعداد جدید (با نقطه جدا کن)" autocomplete="off">
 <button class="primary" id="addSpin">ثبت عددهای جدید و تحلیل دوباره</button>
-<p class="hint" id="analysisStatus" aria-live="polite">پس از ثبت عدد جدید، تعداد تحلیل‌شده اینجا نمایش داده می‌شود.</p>
+<p class="hint" id="analysisStatus" aria-live="polite">پس از ثبت عدد جدید، نتیجه و شماره تحلیل همین‌جا نمایش داده می‌شود.</p>
 <div class="result" id="result"><div class="label">عدد پیشنهادی الگوریتمی (صرفاً آزمایشی)</div><div class="num" id="pick">—</div>
 <div class="stats"><div class="stat"><b id="freq">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="recent">—</b><span>عدد با امتیاز اخیر</span></div><div class="stat"><b id="sector">—</b><span>تعداد کل چرخش‌ها</span></div></div>
 <p class="hint" id="explain"></p><p class="hint" id="analysisMeta" aria-live="polite"></p></div></section>
@@ -59,29 +59,39 @@ function analyze(a){
  return {pick,frequent,recentBest,count:a.length,last};
 }
 
-let history=[];
+let history=[];let analysisRuns=0;
 try{const saved=localStorage.getItem('roulette-history-v1');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(n=>Number.isInteger(n)&&n>=0&&n<=36))history=parsed;}}catch(e){}
 function showHistory(){ $('history').innerHTML=history.length?history.slice(-60).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'<span class="hint">هنوز عددی ثبت نشده است.</span>'; }
 function saveHistory(){try{localStorage.setItem('roulette-history-v1',JSON.stringify(history));}catch(e){}}
 function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const snapshot=history.slice();const r=analyze(snapshot);$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='تحلیل با استفاده از تمام '+r.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+r.last+'؛ ممکن است پیشنهاد با دور قبل یکسان باشد.';$('analysisMeta').textContent='تعداد داده‌های تحلیل‌شده: '+r.count;$('analysisStatus').textContent='✓ تحلیل تازه انجام شد | '+r.count+' عدد بررسی شد | آخرین عدد ثبت‌شده: '+r.last+' | زمان: '+new Date().toLocaleTimeString('fa-IR');$('result').style.display='block';}
 $('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';history=a;saveHistory();showHistory();showAnalysis();}catch(e){$('err').textContent=e.message;$('result').style.display='none';}};
-$('addSpin').onclick=()=>{try{
- if(history.length<10)throw Error('اول ۱۰ عدد اولیه را ثبت کن.');
- const incoming=parseValues($('nextNum').value);
- if(!incoming.length||incoming.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('عدد صحیح بین ۰ تا ۳۶ وارد کن؛ چند عدد را با نقطه یا فاصله جدا کن.');
- const updated=history.concat(incoming);
- history=updated;saveHistory();$('nextNum').value='';$('err').textContent='';
- showHistory();
- const r=analyze(history.slice());
- $('pick').textContent=String(r.pick);$('freq').textContent=String(r.frequent);$('recent').textContent=String(r.recentBest);$('sector').textContent=String(r.count);
- $('explain').textContent='تحلیل با استفاده از تمام '+r.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+r.last+'؛ ممکن است پیشنهاد با دور قبل یکسان باشد.';
- const stamp=new Date().toLocaleTimeString('fa-IR');
- $('analysisMeta').textContent='تعداد داده‌های تحلیل‌شده: '+r.count+' | زمان تحلیل: '+stamp;
- $('analysisStatus').textContent='✓ تحلیل تازه انجام شد | '+r.count+' عدد بررسی شد | آخرین عدد: '+r.last+' | '+stamp;
- $('result').style.display='block';
- $('err').textContent='ثبت و تحلیل انجام شد.';
- }catch(e){$('err').textContent=e&&e.message?e.message:'خطای نامشخص هنگام تحلیل';$('analysisStatus').textContent='تحلیل انجام نشد؛ پیام خطا را بررسی کن.';}
-};
+$('addSpin').addEventListener('click',function(){
+ try {
+  if(history.length<10) throw Error('ابتدا سابقه ۱۰ عددی را ثبت کن.');
+  const incoming=parseValues($('nextNum').value);
+  if(incoming.length===0 || incoming.some(n=>!Number.isInteger(n)||n<0||n>36)) throw Error('یک عدد بین ۰ تا ۳۶ وارد کن.');
+  const candidate=history.concat(incoming);
+  const result=analyze(candidate);
+  history=candidate;
+  saveHistory();
+  $('nextNum').value='';
+  $('err').textContent='';
+  showHistory();
+  analysisRuns++;
+  $('pick').textContent=String(result.pick);
+  $('freq').textContent=String(result.frequent);
+  $('recent').textContent=String(result.recentBest);
+  $('sector').textContent=String(result.count);
+  const time=new Date().toLocaleTimeString('fa-IR');
+  $('explain').textContent='تحلیل تازه با کل '+result.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+result.last+'.';
+  $('analysisMeta').textContent='تحلیل شماره '+analysisRuns+' | '+result.count+' عدد بررسی شد | '+time;
+  $('analysisStatus').textContent='✓ تحلیل شماره '+analysisRuns+' کامل شد؛ '+result.count+' عدد بررسی شد. پیشنهاد این تحلیل: '+result.pick+' | '+time;
+  $('result').style.display='block';
+ } catch(error) {
+  $('err').textContent=error && error.message ? error.message : 'خطا در تحلیل';
+  $('analysisStatus').textContent='تحلیل انجام نشد: '+$('err').textContent;
+ }
+});
 $('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
 $('clear').onclick=()=>{history=[];saveHistory();$('nums').value='';$('nextNum').value='';$('err').textContent='سابقه پاک شد.';$('result').style.display='none';showHistory();};
 showHistory();if(history.length>=10)showAnalysis();
