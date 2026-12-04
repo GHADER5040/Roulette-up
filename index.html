@@ -53,16 +53,16 @@ function analyze(a){
  const pick=candidates.reduce((best,n)=>score(n)>score(best)?n:best,candidates[0]);
  const frequent=counts.indexOf(Math.max(...counts));
  const recentBest=recent.indexOf(Math.max(...recent));
- return {pick,frequent,recentBest,count:a.length};
+ return {pick,frequent,recentBest,count:a.length,last};
 }
 
 let history=[];
 try{const saved=localStorage.getItem('roulette-history-v1');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(n=>Number.isInteger(n)&&n>=0&&n<=36))history=parsed;}}catch(e){}
 function showHistory(){ $('history').innerHTML=history.length?history.slice(-60).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'<span class="hint">هنوز عددی ثبت نشده است.</span>'; }
 function saveHistory(){try{localStorage.setItem('roulette-history-v1',JSON.stringify(history));}catch(e){}}
-function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const r=analyze(history);$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='امتیازدهی بر اساس فراوانی همه اعداد و وزن بیشتر به نتایج تازه انجام شد. عدد آخر به‌عنوان پاسخ تکرار نمی‌شود؛ پیشنهاد فقط آماری و آزمایشی است و احتمال واقعی برد را افزایش نمی‌دهد.';$('result').style.display='block';}
+function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const r=analyze(history);$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='تحلیل به‌روز شد. آخرین عدد ثبت‌شده: '+r.last+'؛ مجموع چرخش‌ها: '+r.count+'؛ پیشنهاد بر اساس تمام سابقه محاسبه شد. ممکن است پیشنهاد جدید با پیشنهاد قبلی یکسان باشد؛ این به معنی توقف تحلیل نیست.';$('result').style.display='block';}
 $('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';history=a;saveHistory();showHistory();showAnalysis();}catch(e){$('err').textContent=e.message;$('result').style.display='none';}};
-$('addSpin').onclick=()=>{const raw=$('nextNum').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const n=Number(raw);if(history.length<10){$('err').textContent='اول ۱۰ عدد اولیه را ثبت کن.';return;}if(raw===''||!Number.isInteger(n)||n<0||n>36){$('err').textContent='فقط یک عدد صحیح بین ۰ تا ۳۶ وارد کن.';return;}history.push(n);saveHistory();$('nextNum').value='';$('err').textContent='عدد '+n+' به سابقه اضافه شد.';showHistory();showAnalysis();};
+$('addSpin').onclick=()=>{const raw=$('nextNum').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const n=Number(raw);if(history.length<10){$('err').textContent='اول ۱۰ عدد اولیه را ثبت کن.';return;}if(raw===''||!Number.isInteger(n)||n<0||n>36){$('err').textContent='فقط یک عدد صحیح بین ۰ تا ۳۶ وارد کن.';return;}history.push(n);saveHistory();$('nextNum').value='';$('result').style.display='none';$('pick').textContent='در حال محاسبه…';$('err').textContent='عدد '+n+' ثبت شد؛ در حال تحلیل سابقه '+history.length+' چرخش.';showHistory();showAnalysis();$('err').textContent='تحلیل به‌روز شد؛ آخرین عدد ثبت‌شده '+n+' است.';};
 $('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
 $('clear').onclick=()=>{history=[];saveHistory();$('nums').value='';$('nextNum').value='';$('err').textContent='سابقه پاک شد.';$('result').style.display='none';showHistory();};
 showHistory();if(history.length>=10)showAnalysis();
