@@ -43,11 +43,16 @@ function parse(){const raw=$('nums').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲�
 function analyze(a){
  const c=Array(37).fill(0);a.forEach(n=>c[n]++);const freq=c.indexOf(Math.max(...c));
  const w=Array(37).fill(0);a.forEach((n,i)=>w[n]+=i+1);const recent=w.indexOf(Math.max(...w));
- const s=Array(37).fill(0);a.forEach((n,i)=>{const p=wheel.indexOf(n);for(let d=-2;d<=2;d++)s[wheel[(p+d+37)%37]]+=(i+1)*(d===0?.35:1/(Math.abs(d)+.4));});
- const sector=s.indexOf(Math.max(...s));const score=c.map((v,n)=>v+w[n]*.22+s[n]*.12);
- return {pick:score.indexOf(Math.max(...score)),freq,recent,sector};
+ // پیشنهاد فقط از امتیاز همسایه‌های چرخ ساخته می‌شود؛ خودِ عدد ثبت‌شده امتیاز مستقیم نمی‌گیرد.
+ const s=Array(37).fill(0);
+ a.forEach((n,i)=>{const p=wheel.indexOf(n);for(let d=-3;d<=3;d++){if(d!==0)s[wheel[(p+d+37)%37]]+=(i+1)/Math.abs(d);}});
+ const sector=s.indexOf(Math.max(...s));
+ // عدد آخر ورودی را مستقیماً به‌عنوان پیشنهاد برنگردان.
+ const candidates=Array.from({length:37},(_,n)=>n).filter(n=>n!==a[a.length-1]);
+ const pick=candidates.reduce((best,n)=>s[n]>s[best]?n:best,candidates[0]);
+ return {pick,freq,recent,sector};
 }
-$('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';$('history').innerHTML=a.map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join('');const r=analyze(a);$('pick').textContent=r.pick;$('freq').textContent=r.freq;$('recent').textContent=r.recent;$('sector').textContent=r.sector;$('explain').textContent='عدد نهایی از ترکیب امتیاز سه روش انتخاب شد؛ این امتیازها احتمال واقعی برد نیستند.';$('result').style.display='block';}catch(e){$('err').textContent=e.message;$('result').style.display='none'}};
+$('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';$('history').innerHTML=a.map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join('');const r=analyze(a);$('pick').textContent=r.pick;$('freq').textContent=r.freq;$('recent').textContent=r.recent;$('sector').textContent=r.sector;$('explain').textContent='پیشنهاد از امتیاز همسایه‌های اعداد روی چرخ انتخاب شده و عدد آخر ورودی مستقیماً پیشنهاد نمی‌شود؛ این روش احتمال واقعی برد را افزایش نمی‌دهد.';$('result').style.display='block';}catch(e){$('err').textContent=e.message;$('result').style.display='none'}};
 $('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
 $('clear').onclick=()=>{$('nums').value='';$('err').textContent='';$('result').style.display='none';$('history').innerHTML='<span class="hint">هنوز عددی ثبت نشده است.</span>'};
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
