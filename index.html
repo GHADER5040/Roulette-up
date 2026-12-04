@@ -34,7 +34,7 @@ footer{color:var(--muted);font-size:11px;line-height:1.9;margin:18px 4px}
 <input id="nextNum" inputmode="numeric" placeholder="عدد جدید (۰ تا ۳۶)" autocomplete="off">
 <button class="primary" id="addSpin">ثبت عدد جدید و پیشنهاد عدد بعدی</button>
 <div class="result" id="result"><div class="label">عدد پیشنهادی الگوریتمی (صرفاً آزمایشی)</div><div class="num" id="pick">—</div>
-<div class="stats"><div class="stat"><b id="freq">—</b><span>فراوانی</span></div><div class="stat"><b id="recent">—</b><span>وزن‌دهی اخیر</span></div><div class="stat"><b id="sector">—</b><span>همسایگی چرخ</span></div></div>
+<div class="stats"><div class="stat"><b id="freq">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="recent">—</b><span>عدد با امتیاز اخیر</span></div><div class="stat"><b id="sector">—</b><span>تعداد کل چرخش‌ها</span></div></div>
 <p class="hint" id="explain"></p></div></section>
 <section class="card"><h2>ترتیب اعداد واردشده</h2><div class="hint">آخرین عدد در انتهای فهرست است.</div><div class="history" id="history"><span class="hint">هنوز عددی ثبت نشده است.</span></div></section>
 <footer>در رولت سالم، هر چرخش مستقل است و نتایج قبلی احتمال واقعی عدد بعدی را تغییر نمی‌دهد. این ابزار فقط الگوهای تاریخی را خلاصه می‌کند؛ پیش‌بینی قطعی یا تضمین برد نیست.</footer>
@@ -45,23 +45,22 @@ const $=id=>document.getElementById(id);
 function color(n){return n===0?'green':reds.has(n)?'red':'black'}
 function parse(){const raw=$('nums').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const a=raw.split(/[.،,؛;\s]+/).filter(Boolean).map(Number);if(a.length<10||a.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('لطفاً حداقل ۱۰ عدد صحیح بین ۰ تا ۳۶ وارد کن و آن‌ها را با نقطه جدا کن.');return a}
 function analyze(a){
- const c=Array(37).fill(0);a.forEach(n=>c[n]++);const freq=c.indexOf(Math.max(...c));
- const w=Array(37).fill(0);a.forEach((n,i)=>w[n]+=i+1);const recent=w.indexOf(Math.max(...w));
- // پیشنهاد فقط از امتیاز همسایه‌های چرخ ساخته می‌شود؛ خودِ عدد ثبت‌شده امتیاز مستقیم نمی‌گیرد.
- const s=Array(37).fill(0);
- a.forEach((n,i)=>{const p=wheel.indexOf(n);for(let d=-3;d<=3;d++){if(d!==0)s[wheel[(p+d+37)%37]]+=(i+1)/Math.abs(d);}});
- const sector=s.indexOf(Math.max(...s));
- // عدد آخر ورودی را مستقیماً به‌عنوان پیشنهاد برنگردان.
- const candidates=Array.from({length:37},(_,n)=>n).filter(n=>n!==a[a.length-1]);
- const pick=candidates.reduce((best,n)=>s[n]>s[best]?n:best,candidates[0]);
- return {pick,freq,recent,sector};
+ const counts=Array(37).fill(0), recent=Array(37).fill(0);
+ a.forEach((n,i)=>{counts[n]++;recent[n]+=Math.pow(0.94,a.length-1-i);});
+ const last=a[a.length-1];
+ const candidates=Array.from({length:37},(_,n)=>n).filter(n=>n!==last);
+ const score=n=>counts[n]*0.35+recent[n]*0.65;
+ const pick=candidates.reduce((best,n)=>score(n)>score(best)?n:best,candidates[0]);
+ const frequent=counts.indexOf(Math.max(...counts));
+ const recentBest=recent.indexOf(Math.max(...recent));
+ return {pick,frequent,recentBest,count:a.length};
 }
 
 let history=[];
 try{const saved=localStorage.getItem('roulette-history-v1');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(n=>Number.isInteger(n)&&n>=0&&n<=36))history=parsed;}}catch(e){}
 function showHistory(){ $('history').innerHTML=history.length?history.slice(-60).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'<span class="hint">هنوز عددی ثبت نشده است.</span>'; }
 function saveHistory(){try{localStorage.setItem('roulette-history-v1',JSON.stringify(history));}catch(e){}}
-function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const r=analyze(history);$('pick').textContent=r.pick;$('freq').textContent=r.freq;$('recent').textContent=r.recent;$('sector').textContent=r.sector;$('explain').textContent='تحلیل بر اساس تمام سابقه ثبت‌شده ('+history.length+' چرخش) انجام شد. عدد آخر فقط داده ورودی است و پیشنهاد برای چرخش بعدی است؛ این روش احتمال واقعی برد را افزایش نمی‌دهد.';$('result').style.display='block';}
+function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const r=analyze(history);$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='امتیازدهی بر اساس فراوانی همه اعداد و وزن بیشتر به نتایج تازه انجام شد. عدد آخر به‌عنوان پاسخ تکرار نمی‌شود؛ پیشنهاد فقط آماری و آزمایشی است و احتمال واقعی برد را افزایش نمی‌دهد.';$('result').style.display='block';}
 $('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';history=a;saveHistory();showHistory();showAnalysis();}catch(e){$('err').textContent=e.message;$('result').style.display='none';}};
 $('addSpin').onclick=()=>{const raw=$('nextNum').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const n=Number(raw);if(history.length<10){$('err').textContent='اول ۱۰ عدد اولیه را ثبت کن.';return;}if(raw===''||!Number.isInteger(n)||n<0||n>36){$('err').textContent='فقط یک عدد صحیح بین ۰ تا ۳۶ وارد کن.';return;}history.push(n);saveHistory();$('nextNum').value='';$('err').textContent='عدد '+n+' به سابقه اضافه شد.';showHistory();showAnalysis();};
 $('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
