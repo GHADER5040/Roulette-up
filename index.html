@@ -44,7 +44,9 @@ const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20
 const reds=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const $=id=>document.getElementById(id);
 function color(n){return n===0?'green':reds.has(n)?'red':'black'}
-function parse(){const raw=$('nums').value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const a=raw.split(/[.،,؛;\s]+/).filter(Boolean).map(Number);if(a.length<10||a.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('لطفاً حداقل ۱۰ عدد صحیح بین ۰ تا ۳۶ وارد کن و آن‌ها را با نقطه جدا کن.');return a}
+function normalizeDigits(value){return String(value).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
+function parseValues(value){const raw=normalizeDigits(value).trim();return raw.split(/[^0-9]+/).filter(Boolean).map(Number);}
+function parse(){const a=parseValues($('nums').value);if(a.length<10||a.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('لطفاً حداقل ۱۰ عدد صحیح بین ۰ تا ۳۶ وارد کن. عددها را با نقطه یا فاصله جدا کن.');return a;}
 function analyze(a){
  const counts=Array(37).fill(0), recent=Array(37).fill(0);
  a.forEach((n,i)=>{counts[n]++;recent[n]+=Math.pow(0.94,a.length-1-i);});
@@ -63,7 +65,23 @@ function showHistory(){ $('history').innerHTML=history.length?history.slice(-60)
 function saveHistory(){try{localStorage.setItem('roulette-history-v1',JSON.stringify(history));}catch(e){}}
 function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const snapshot=history.slice();const r=analyze(snapshot);$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='تحلیل با استفاده از تمام '+r.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+r.last+'؛ ممکن است پیشنهاد با دور قبل یکسان باشد.';$('analysisMeta').textContent='تعداد داده‌های تحلیل‌شده: '+r.count;$('analysisStatus').textContent='✓ تحلیل تازه انجام شد | '+r.count+' عدد بررسی شد | آخرین عدد ثبت‌شده: '+r.last+' | زمان: '+new Date().toLocaleTimeString('fa-IR');$('result').style.display='block';}
 $('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';history=a;saveHistory();showHistory();showAnalysis();}catch(e){$('err').textContent=e.message;$('result').style.display='none';}};
-$('addSpin').onclick=()=>{try{if(history.length<10)throw Error('اول ۱۰ عدد اولیه را ثبت کن.');const raw=$('nextNum').value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();const parts=raw.split(/[^0-9]+/).filter(Boolean);const incoming=parts.map(Number);if(!incoming.length||incoming.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('عدد صحیح بین ۰ تا ۳۶ وارد کن؛ چند عدد را با نقطه یا فاصله جدا کن.');history=history.concat(incoming);saveHistory();$('nextNum').value='';$('analysisStatus').textContent='در حال تحلیل '+history.length+' عدد...';showHistory();showAnalysis();$('err').textContent='ثبت شد؛ تحلیل با '+history.length+' عدد انجام شد.';}catch(e){$('err').textContent=e.message;}};
+$('addSpin').onclick=()=>{try{
+ if(history.length<10)throw Error('اول ۱۰ عدد اولیه را ثبت کن.');
+ const incoming=parseValues($('nextNum').value);
+ if(!incoming.length||incoming.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('عدد صحیح بین ۰ تا ۳۶ وارد کن؛ چند عدد را با نقطه یا فاصله جدا کن.');
+ const updated=history.concat(incoming);
+ history=updated;saveHistory();$('nextNum').value='';$('err').textContent='';
+ showHistory();
+ const r=analyze(history.slice());
+ $('pick').textContent=String(r.pick);$('freq').textContent=String(r.frequent);$('recent').textContent=String(r.recentBest);$('sector').textContent=String(r.count);
+ $('explain').textContent='تحلیل با استفاده از تمام '+r.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+r.last+'؛ ممکن است پیشنهاد با دور قبل یکسان باشد.';
+ const stamp=new Date().toLocaleTimeString('fa-IR');
+ $('analysisMeta').textContent='تعداد داده‌های تحلیل‌شده: '+r.count+' | زمان تحلیل: '+stamp;
+ $('analysisStatus').textContent='✓ تحلیل تازه انجام شد | '+r.count+' عدد بررسی شد | آخرین عدد: '+r.last+' | '+stamp;
+ $('result').style.display='block';
+ $('err').textContent='ثبت و تحلیل انجام شد.';
+ }catch(e){$('err').textContent=e&&e.message?e.message:'خطای نامشخص هنگام تحلیل';$('analysisStatus').textContent='تحلیل انجام نشد؛ پیام خطا را بررسی کن.';}
+};
 $('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
 $('clear').onclick=()=>{history=[];saveHistory();$('nums').value='';$('nextNum').value='';$('err').textContent='سابقه پاک شد.';$('result').style.display='none';showHistory();};
 showHistory();if(history.length>=10)showAnalysis();
