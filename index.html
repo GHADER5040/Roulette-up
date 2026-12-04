@@ -63,37 +63,26 @@ let history=[];let analysisRuns=0;
 try{const saved=localStorage.getItem('roulette-history-v1');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(n=>Number.isInteger(n)&&n>=0&&n<=36))history=parsed;}}catch(e){}
 function showHistory(){ $('history').innerHTML=history.length?history.slice(-60).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'<span class="hint">هنوز عددی ثبت نشده است.</span>'; }
 function saveHistory(){try{localStorage.setItem('roulette-history-v1',JSON.stringify(history));}catch(e){}}
-function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const snapshot=history.slice();const r=analyze(snapshot);$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='تحلیل با استفاده از تمام '+r.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+r.last+'؛ ممکن است پیشنهاد با دور قبل یکسان باشد.';$('analysisMeta').textContent='تعداد داده‌های تحلیل‌شده: '+r.count;$('analysisStatus').textContent='✓ تحلیل تازه انجام شد | '+r.count+' عدد بررسی شد | آخرین عدد ثبت‌شده: '+r.last+' | زمان: '+new Date().toLocaleTimeString('fa-IR');$('result').style.display='block';}
+function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const snapshot=history.slice();const r=analyze(snapshot);analysisRuns++;$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='تحلیل شماره '+analysisRuns+' با استفاده از تمام '+r.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+r.last+'؛ ممکن است پیشنهاد با دور قبل یکسان باشد.';$('analysisMeta').textContent='تحلیل شماره: '+analysisRuns+' | داده‌های تحلیل‌شده: '+r.count;$('analysisStatus').textContent='✓ تحلیل تازه انجام شد | تحلیل شماره '+analysisRuns+' | '+r.count+' عدد بررسی شد | آخرین عدد: '+r.last+' | زمان: '+new Date().toLocaleTimeString('fa-IR');$('result').style.display='block';}
 $('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';history=a;saveHistory();showHistory();showAnalysis();}catch(e){$('err').textContent=e.message;$('result').style.display='none';}};
-$('addSpin').onclick=function(event){
- if(event&&event.preventDefault) event.preventDefault();
+$('addSpin').addEventListener('click',function(event){
+ event.preventDefault();
  try{
   const field=$('nextNum');
   const incoming=parseValues(field.value);
   if(history.length<10) throw new Error('ابتدا ۱۰ عدد اولیه را در بخش شروع برنامه ثبت کن.');
   if(incoming.length===0 || incoming.some(n=>!Number.isInteger(n)||n<0||n>36)) throw new Error('لطفاً یک عدد صحیح از ۰ تا ۳۶ وارد کن.');
-  const newHistory=history.concat(incoming);
-  const check=analyze(newHistory);
-  history=newHistory;
+  history=history.concat(incoming);
   saveHistory();
-  field.value='';
   showHistory();
-  $('pick').textContent=check.pick;
-  $('freq').textContent=check.frequent;
-  $('recent').textContent=check.recentBest;
-  $('sector').textContent=check.count;
-  $('explain').textContent='محاسبه با '+check.count+' عدد کامل شد. آخرین عدد ثبت‌شده: '+check.last+'.';
-  const stamp=new Date().toLocaleTimeString('fa-IR');
-  $('analysisMeta').textContent='تعداد تحلیل‌شده: '+check.count+' | زمان: '+stamp;
-  $('analysisStatus').textContent='✓ تحلیل تازه انجام شد؛ '+check.count+' عدد بررسی شد؛ پیشنهاد: '+check.pick+'؛ '+stamp;
-  $('result').style.display='block';
+  field.value='';
   $('err').textContent='';
+  showAnalysis();
  }catch(e){
   $('err').textContent=(e&&e.message)?e.message:'خطای ناشناخته';
   $('analysisStatus').textContent='تحلیل انجام نشد: '+$('err').textContent;
  }
- return false;
-};
+});
 $('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
 $('clear').onclick=()=>{history=[];saveHistory();$('nums').value='';$('nextNum').value='';$('err').textContent='سابقه پاک شد.';$('result').style.display='none';showHistory();};
 showHistory();if(history.length>=10)showAnalysis();
