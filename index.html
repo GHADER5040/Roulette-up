@@ -25,7 +25,7 @@ footer{color:var(--muted);font-size:11px;line-height:1.9;margin:18px 4px}
 </style></head><body><main>
 <div class="brand"><div class="logo">🎯</div><div><h1>Roulette AI</h1><div class="sub">تحلیل آماری آفلاین رولت اروپایی (۰ تا ۳۶)</div></div></div>
 <section class="card"><h2>۱۰ عدد آخر را وارد کن</h2>
-<div class="hint">اعداد را با ویرگول یا فاصله جدا کن؛ مثال: 10, 29, 31, 6, 23, 19, 21, 27, 5, 36</div>
+<div class="hint">اعداد را با نقطه (.) جدا کن؛ مثال: 10.29.31.6.23.19.21.27.5.36</div>
 <input id="nums" inputmode="numeric" placeholder="۱۰ عدد آخر..." autocomplete="off"><div class="error" id="err"></div>
 <div class="row"><button class="secondary" id="demo">نمونه</button><button class="secondary" id="clear">پاک کردن</button></div>
 <button class="primary" id="analyze">تحلیل کن و یک عدد بده</button>
@@ -39,7 +39,7 @@ const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20
 const reds=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const $=id=>document.getElementById(id);
 function color(n){return n===0?'green':reds.has(n)?'red':'black'}
-function parse(){const a=$('nums').value.trim().split(/[,\s،;]+/).filter(Boolean).map(Number);if(a.length!==10||a.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('دقیقاً ۱۰ عدد صحیح بین ۰ تا ۳۶ وارد کن.');return a}
+function parse(){const a=$('nums').value.trim().split(/[.]+/).filter(Boolean).map(Number);if(a.length!==10||a.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('دقیقاً ۱۰ عدد صحیح بین ۰ تا ۳۶ را با نقطه جدا کن.');return a}
 function analyze(a){
  const c=Array(37).fill(0);a.forEach(n=>c[n]++);const freq=c.indexOf(Math.max(...c));
  const w=Array(37).fill(0);a.forEach((n,i)=>w[n]+=i+1);const recent=w.indexOf(Math.max(...w));
@@ -48,7 +48,7 @@ function analyze(a){
  return {pick:score.indexOf(Math.max(...score)),freq,recent,sector};
 }
 $('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';$('history').innerHTML=a.map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join('');const r=analyze(a);$('pick').textContent=r.pick;$('freq').textContent=r.freq;$('recent').textContent=r.recent;$('sector').textContent=r.sector;$('explain').textContent='عدد نهایی از ترکیب امتیاز سه روش انتخاب شد؛ این امتیازها احتمال واقعی برد نیستند.';$('result').style.display='block';}catch(e){$('err').textContent=e.message;$('result').style.display='none'}};
-$('demo').onclick=()=>{$('nums').value='10, 29, 31, 6, 23, 19, 21, 27, 5, 36';$('analyze').click()};
+$('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
 $('clear').onclick=()=>{$('nums').value='';$('err').textContent='';$('result').style.display='none';$('history').innerHTML='<span class="hint">هنوز عددی ثبت نشده است.</span>'};
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
