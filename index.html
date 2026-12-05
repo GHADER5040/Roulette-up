@@ -2,62 +2,67 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><meta name="description" content="ثبت و بررسی آماری چرخش‌های رولت اروپایی">
-<link rel="manifest" href="./manifest.webmanifest"><title>Roulette App</title>
+<meta name="theme-color" content="#101827"><link rel="manifest" href="./manifest.webmanifest">
+<title>تحلیلگر رولت</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--card:#172338;--line:#30415a;--muted:#a9b8cc;--green:#42d6ad;--red:#d94b5b}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#14243a);color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
-main{max-width:680px;margin:auto;padding:20px 14px 42px}.head{display:flex;gap:12px;align-items:center;margin:6px 0 20px}.logo{background:#176c5b;border-radius:14px;padding:12px;font-size:25px}h1{font-size:22px;margin:0}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.9}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}h2{font-size:16px;margin:0 0 10px}
-input{width:100%;background:#0c1728;border:1px solid #40536e;border-radius:12px;padding:14px;color:white;font-size:18px;margin-top:8px;outline:none}
-button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#08271f;width:100%;margin-top:10px}.secondary{background:#2b3d56;color:#fff;flex:1}.danger{background:#62313b;color:#fff;flex:1}.row{display:flex;gap:9px;margin-top:9px}
-.status{min-height:24px;font-size:13px;color:#a9e8d5;margin-top:9px}.error{color:#ffb1a9}
-.result{display:none;background:#0c302f;border:1px solid #28695e;border-radius:15px;padding:15px;margin-top:12px}.big{font-size:46px;font-weight:bold;color:#72e6c6;text-align:center}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.stat{background:#0c1728;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
-.history{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:13px;background:#17202d;border:1px solid #607086}.ball.red{background:#b83242;border:0}.ball.green{background:#16875c;border:0}.ball.success{background:#16875c;border:2px solid #8cf2c9;color:#fff}.ball.miss{opacity:.62}
-footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
+:root{color-scheme:dark;--bg:#0b1220;--card:#172338;--line:#30415a;--muted:#a9b8cc;--green:#42d6ad}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#0b1220,#14243a);color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
+main{max-width:520px;margin:auto;padding:28px 16px}.head{text-align:center;margin:20px 0 28px}.logo{font-size:34px}h1{font-size:24px;margin:8px 0}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}
+label{display:block;font-size:15px;font-weight:bold;margin-bottom:8px}input{width:100%;background:#0c1728;border:1px solid #40536e;border-radius:13px;padding:16px;color:white;font-size:25px;text-align:center;outline:none}
+button{border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#08271f;width:100%;margin-top:12px}
+.result{display:none;text-align:center;background:#0c302f;border:1px solid #28695e;border-radius:16px;padding:18px;margin-top:16px}.big{font-size:64px;font-weight:bold;color:#72e6c6;margin:8px}
+.status{min-height:25px;text-align:center;font-size:13px;color:#a9e8d5;margin-top:12px}.error{color:#ffb1a9}
+.info{display:flex;justify-content:space-between;gap:10px;margin-top:15px}.pill{background:#0c1728;border-radius:12px;padding:10px;flex:1}.pill b{display:block;font-size:20px;margin-bottom:3px}
+footer{font-size:11px;color:var(--muted);line-height:1.9;margin:20px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><div><h1>Roulette App</h1><div class="muted">ثبت پیوسته و تحلیل آماری رولت اروپایی (۰ تا ۳۶)</div></div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">رولت اروپایی · ثبت هر عدد و تحلیل فوری</div></header>
 <section class="card">
-<h2 id="entryTitle">۱) ثبت سابقه شروع</h2><div class="hint" id="entryHint">ابتدا حداقل ۱۰ عدد وارد کن. عددها را با نقطه جدا کن؛ نمونه: 10.29.31.6.23.19.21.27.5.36</div>
-<input id="entry" inputmode="decimal" autocomplete="off" placeholder="۱۰ عدد یا بیشتر">
-<button class="primary" id="submitEntry">ثبت سابقه و تحلیل</button>
-<div class="row"><button class="secondary" id="sample">نمونه</button><button class="danger" id="reset">پاک کردن سابقه</button></div>
-<div id="msg" class="status" aria-live="polite"></div>
+<label for="number">عدد خارج‌شده از چرخ رولت</label>
+<input id="number" inputmode="numeric" autocomplete="off" placeholder="۰ تا ۳۶" maxlength="2">
+<button class="primary" id="analyze">ثبت عدد و تحلیل</button>
+<div id="status" class="status" aria-live="polite">هر عدد را جداگانه وارد کن؛ برای شروع حتی یک عدد کافی است.</div>
 <div id="result" class="result" aria-live="polite">
-<div class="hint" style="text-align:center">عدد مرکزی پیشنهادی بر اساس تمام سابقه ثبت‌شده</div>
-<div class="big" id="pick">—</div><div class="hint" style="text-align:center">فقط عدد مرکزی نمایش داده می‌شود؛ شما دو خانه در هر طرف آن را پوشش می‌دهید.</div>
-<div class="stats"><div class="stat"><b id="total">0</b><span>تعداد کل چرخش‌ها</span></div><div class="stat"><b id="hot">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="last">—</b><span>آخرین عدد</span></div><div class="stat"><b id="successCount">0</b><span>تعداد موفقیت‌ها (از ۵ خانه)</span></div></div>
-<p class="hint" id="detail"></p><p class="hint" id="run"></p>
+<div class="hint">پیشنهاد مرکزی تحلیلگر</div><div class="big" id="pick">—</div>
+<div class="hint">عدد پیشنهادی آماری؛ تضمین‌کننده نتیجه بعدی نیست.</div>
+<div class="info"><div class="pill"><b id="total">۰</b><span class="hint">تعداد اعداد ثبت‌شده</span></div><div class="pill"><b id="last">—</b><span class="hint">آخرین عدد</span></div></div>
 </div>
 </section>
-<section class="card"><h2>سابقه ثبت‌شده</h2><div class="hint" id="count">۰ عدد</div><div class="history" id="history">هنوز عددی ثبت نشده است.</div></section>
-
-<footer>توجه: در رولت سالم، هر چرخش مستقل است و سابقه قبلی احتمال واقعی عدد بعدی را تغییر نمی‌دهد. این برنامه فقط فراوانی و الگوهای گذشته را گزارش می‌کند و برد را تضمین نمی‌کند.</footer>
+<footer>تحلیل بر پایه تمام عددهای ثبت‌شده و ترتیب چرخ اروپایی انجام می‌شود. هر چرخش رولت مستقل و تصادفی است؛ این پیشنهاد پیش‌بینی قطعی یا تضمین برد نیست.</footer>
 </main>
 <script>
 'use strict';
-const HISTORY_KEY='roulette-app-history-v3', OUTCOME_KEY='roulette-app-outcomes-v2';
+const KEY='roulette-app-history-v3', OLD_KEY='roulette-app-history-v2';
 const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-const reds=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-const $=id=>document.getElementById(id);
-let spins=[],outcomes=[],pendingPick=null,analysisNumber=0;
 const pos=new Map(wheel.map((n,i)=>[n,i]));
-function digits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
-function parse(s){s=digits(s).trim();if(!s)return[];const p=s.split(/[.،,؛;\s]+/).filter(Boolean);if(p.some(x=>!/^\d+$/.test(x)))throw Error('فقط عددهای ۰ تا ۳۶ را وارد کن و با نقطه جدا کن.');const a=p.map(Number);if(a.some(n=>n<0||n>36))throw Error('هر عدد باید بین ۰ تا ۳۶ باشد.');return a;}
-function message(s,bad=false){$('msg').textContent=s;$('msg').className=bad?'status error':'status';}
-function save(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(spins));localStorage.setItem(OUTCOME_KEY,JSON.stringify(outcomes));}catch(e){message('ذخیره‌سازی در گوشی انجام نشد.',true);}}
-function restore(){try{const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');spins=Array.isArray(h)&&h.every(n=>Number.isInteger(n)&&n>=0&&n<=36)?h:[];const o=JSON.parse(localStorage.getItem(OUTCOME_KEY)||'[]');outcomes=Array.isArray(o)?o.slice(0,spins.length):[];while(outcomes.length<spins.length)outcomes.push(null);}catch(e){spins=[];outcomes=[];}}
-function distance(a,b){const d=Math.abs(pos.get(a)-pos.get(b));return Math.min(d,37-d);}
-function covered(a,c){return distance(a,c)<=2;}
-function draw(){ $('count').textContent=spins.length.toLocaleString('fa-IR')+' عدد ثبت شده';const start=Math.max(0,spins.length-100);$('history').innerHTML=spins.length?spins.slice(start).map((n,k)=>{const ok=outcomes[start+k],cls=ok===true?' success':ok===false?' miss':'',color=n===0?'green':reds.has(n)?'red':'';return '<span class="ball '+color+cls+'" title="'+(ok===true?'موفق':ok===false?'ناموفق':'بدون پیش‌بینی قبلی')+'">'+n+'</span>';}).join(''):'هنوز عددی ثبت نشده است.';$('successCount').textContent=outcomes.filter(x=>x===true).length.toLocaleString('fa-IR');}
-function calculate(){if(spins.length<10)throw Error('برای تحلیل حداقل ۱۰ عدد لازم است.');const score=Array(37).fill(0),hits=Array(37).fill(0);for(let i=0;i<spins.length;i++){const age=spins.length-1-i,w=Math.pow(0.985,age),p=pos.get(spins[i]);for(let d=-2;d<=2;d++){const n=wheel[(p+d+37)%37],weight=Math.abs(d)===0?1:Math.abs(d)===1?0.7:0.4;score[n]+=w*weight;if(d===0)hits[n]++;}}let best=0;for(let n=1;n<37;n++){if(score[n]>score[best]+1e-9)best=n;else if(Math.abs(score[n]-score[best])<=1e-9&&spins.lastIndexOf(n)>spins.lastIndexOf(best))best=n;}return{pick:best,score,hits};}
-function analyze(){const r=calculate(),pick=r.pick;pendingPick=pick;analysisNumber++;$('pick').textContent=pick;$('total').textContent=spins.length.toLocaleString('fa-IR');const freq=Array(37).fill(0);spins.forEach(n=>freq[n]++);let hot=0;for(let n=1;n<37;n++)if(freq[n]>freq[hot])hot=n;$('hot').textContent=hot;$('last').textContent=spins[spins.length-1];$('detail').textContent='امتیاز همسایگی عدد '+pick+': '+r.score[pick].toFixed(2)+' | تعداد تکرار خود عدد: '+r.hits[pick]+' | محاسبه با تمام '+spins.length+' چرخش؛ داده‌های جدیدتر وزن بیشتری دارند.';$('run').textContent='تحلیل شماره '+analysisNumber.toLocaleString('fa-IR')+' | آخرین بروزرسانی: '+new Date().toLocaleTimeString('fa-IR');$('result').style.display='block';draw();}
-function report(){analyze();}
-function syncEntry(){const started=spins.length>=10;$('entryTitle').textContent=started?'ثبت عدد جدید':'۱) ثبت سابقه شروع';$('entryHint').textContent=started?'عدد تازه را وارد کن؛ هر بار فقط یک عدد. پس از ثبت، همین کادر خالی می‌شود و تحلیل دوباره انجام می‌شود.':'ابتدا حداقل ۱۰ عدد وارد کن. عددها را با نقطه جدا کن؛ نمونه: 10.29.31.6.23.19.21.27.5.36';$('entry').placeholder=started?'عدد جدید، مثلاً 17':'۱۰ عدد یا بیشتر';$('submitEntry').textContent=started?'ثبت عدد و تحلیل تازه':'ثبت سابقه و تحلیل';}
-$('submitEntry').addEventListener('click',()=>{try{const a=parse($('entry').value);if(spins.length<10){if(a.length<10)throw Error('برای شروع حداقل ۱۰ عدد لازم است.');spins=a;outcomes=Array(a.length).fill(null);pendingPick=null;analysisNumber=0;save();report();$('entry').value='';syncEntry();message('سابقه ثبت شد و تحلیل انجام شد. از همین کادر عددهای بعدی را تک‌تک وارد کن.');}else{if(a.length!==1)throw Error('هر بار فقط یک عدد وارد کن.');const actual=a[0],old=pendingPick;outcomes.push(old===null?null:covered(actual,old));spins.push(actual);save();report();$('entry').value='';syncEntry();message(old!==null&&covered(actual,old)?'موفق! عدد در محدوده پنج خانه بود و سبز ثبت شد.':'عدد ثبت شد و تحلیل تازه انجام شد.');}}catch(e){message(e.message,true);}});
-$('sample').addEventListener('click',()=>{$('entry').value='10.29.31.6.23.19.21.27.5.36';});
-$('reset').addEventListener('click',()=>{if(!confirm('تمام سابقه ذخیره‌شده پاک شود؟'))return;spins=[];outcomes=[];pendingPick=null;analysisNumber=0;save();draw();$('result').style.display='none';$('entry').value='';syncEntry();message('سابقه پاک شد.');});
-restore();draw();syncEntry();if(spins.length>=10){try{report();message('سابقه قبلی بازیابی شد؛ تحلیل آماده است. عدد تازه را در همان کادر وارد کن.');}catch(e){message('خطا در تحلیل سابقه: '+e.message,true);}}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+const $=id=>document.getElementById(id);let spins=[];
+function faDigits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
+function say(s,bad=false){$('status').textContent=s;$('status').className=bad?'status error':'status';}
+function load(){try{let raw=localStorage.getItem(KEY);if(!raw)raw=localStorage.getItem(OLD_KEY);const a=JSON.parse(raw||'[]');if(Array.isArray(a))spins=a.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);localStorage.setItem(KEY,JSON.stringify(spins));}catch(e){spins=[];}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(spins));}catch(e){say('ذخیره عددها در گوشی ممکن نشد.',true);}}
+function calculate(){
+ const score=Array(37).fill(0);
+ for(let i=0;i<spins.length;i++){
+  const age=spins.length-1-i,recency=Math.pow(0.985,age),p=pos.get(spins[i]);
+  for(let d=-2;d<=2;d++){
+   const n=wheel[(p+d+37)%37],weight=d===0?1:Math.abs(d)===1?0.7:0.4;
+   score[n]+=recency*weight;
+  }
+ }
+ let best=spins[spins.length-1];
+ for(let n=0;n<37;n++)if(score[n]>score[best]+1e-9)best=n;
+ return best;
+}
+function analyze(){const pick=calculate();$('pick').textContent=pick;$('total').textContent=spins.length.toLocaleString('fa-IR');$('last').textContent=spins[spins.length-1];$('result').style.display='block';}
+function submit(){
+ const raw=faDigits($('number').value).trim();
+ if(!/^\d{1,2}$/.test(raw)){say('لطفاً فقط یک عدد از ۰ تا ۳۶ وارد کن.',true);return;}
+ const n=Number(raw);if(n<0||n>36){say('عدد باید بین ۰ تا ۳۶ باشد.',true);return;}
+ spins.push(n);save();analyze();$('number').value='';$('number').focus();say('عدد ثبت شد؛ تحلیل تازه انجام شد.');
+}
+$('analyze').addEventListener('click',submit);
+$('number').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+load();if(spins.length){analyze();say('سابقه قبلی بازیابی شد؛ عدد بعدی را وارد کن.');}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
