@@ -50,8 +50,13 @@ function calculate(){
    score[n]+=recency*weight;
   }
  }
- let best=spins[spins.length-1];
- for(let n=0;n<37;n++)if(score[n]>score[best]+1e-9)best=n;
+ // عددی که همین الان ثبت شده، هرگز به‌عنوان پیشنهاد بعدی نمایش داده نشود.
+ const latest=spins[spins.length-1];
+ let best=-1;
+ for(let n=0;n<37;n++){
+  if(n===latest)continue;
+  if(best===-1||score[n]>score[best]+1e-9)best=n;
+ }
  return best;
 }
 function analyze(){const pick=calculate();$('pick').textContent=pick;$('total').textContent=spins.length.toLocaleString('fa-IR');$('last').textContent=spins[spins.length-1];$('result').style.display='block';}
