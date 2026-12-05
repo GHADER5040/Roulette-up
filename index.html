@@ -24,11 +24,6 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 <button class="primary" id="submitEntry">ثبت سابقه و تحلیل</button>
 <div class="row"><button class="secondary" id="sample">نمونه</button><button class="danger" id="reset">پاک کردن سابقه</button></div>
 <div id="msg" class="status" aria-live="polite"></div>
-</section>
-<section class="card"><h2>سابقه ثبت‌شده</h2><div class="hint" id="count">۰ عدد</div><div class="history" id="history">هنوز عددی ثبت نشده است.</div></section>
-<section class="card">
-<h2>تحلیل آماری</h2><div class="hint" id="addHint">پس از ثبت حداقل ۱۰ عدد، همین کادر بالا برای واردکردن تک‌تک عددهای جدید استفاده می‌شود.</div>
-<button class="primary" id="analyzeNow" style="width:100%;margin-top:9px">تحلیل دوباره</button>
 <div id="result" class="result" aria-live="polite">
 <div class="hint" style="text-align:center">عدد مرکزی پیشنهادی بر اساس تمام سابقه ثبت‌شده</div>
 <div class="big" id="pick">—</div><div class="hint" style="text-align:center">فقط عدد مرکزی نمایش داده می‌شود؛ شما دو خانه در هر طرف آن را پوشش می‌دهید.</div>
@@ -36,6 +31,8 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 <p class="hint" id="detail"></p><p class="hint" id="run"></p>
 </div>
 </section>
+<section class="card"><h2>سابقه ثبت‌شده</h2><div class="hint" id="count">۰ عدد</div><div class="history" id="history">هنوز عددی ثبت نشده است.</div></section>
+
 <footer>توجه: در رولت سالم، هر چرخش مستقل است و سابقه قبلی احتمال واقعی عدد بعدی را تغییر نمی‌دهد. این برنامه فقط فراوانی و الگوهای گذشته را گزارش می‌کند و برد را تضمین نمی‌کند.</footer>
 </main>
 <script>
@@ -57,9 +54,8 @@ function draw(){ $('count').textContent=spins.length.toLocaleString('fa-IR')+' �
 function calculate(){if(spins.length<10)throw Error('برای تحلیل حداقل ۱۰ عدد لازم است.');const score=Array(37).fill(0),hits=Array(37).fill(0);for(let i=0;i<spins.length;i++){const age=spins.length-1-i,w=Math.pow(0.985,age),p=pos.get(spins[i]);for(let d=-2;d<=2;d++){const n=wheel[(p+d+37)%37],weight=Math.abs(d)===0?1:Math.abs(d)===1?0.7:0.4;score[n]+=w*weight;if(d===0)hits[n]++;}}let best=0;for(let n=1;n<37;n++){if(score[n]>score[best]+1e-9)best=n;else if(Math.abs(score[n]-score[best])<=1e-9&&spins.lastIndexOf(n)>spins.lastIndexOf(best))best=n;}return{pick:best,score,hits};}
 function analyze(){const r=calculate(),pick=r.pick;pendingPick=pick;analysisNumber++;$('pick').textContent=pick;$('total').textContent=spins.length.toLocaleString('fa-IR');const freq=Array(37).fill(0);spins.forEach(n=>freq[n]++);let hot=0;for(let n=1;n<37;n++)if(freq[n]>freq[hot])hot=n;$('hot').textContent=hot;$('last').textContent=spins[spins.length-1];$('detail').textContent='امتیاز همسایگی عدد '+pick+': '+r.score[pick].toFixed(2)+' | تعداد تکرار خود عدد: '+r.hits[pick]+' | محاسبه با تمام '+spins.length+' چرخش؛ داده‌های جدیدتر وزن بیشتری دارند.';$('run').textContent='تحلیل شماره '+analysisNumber.toLocaleString('fa-IR')+' | آخرین بروزرسانی: '+new Date().toLocaleTimeString('fa-IR');$('result').style.display='block';draw();}
 function report(){analyze();}
-function syncEntry(){const started=spins.length>=10;$('entryTitle').textContent=started?'ثبت عدد جدید':'۱) ثبت سابقه شروع';$('entryHint').textContent=started?'عدد تازه را وارد کن؛ هر بار فقط یک عدد. پس از ثبت، همین کادر خالی می‌شود و تحلیل دوباره انجام می‌شود.':'ابتدا حداقل ۱۰ عدد وارد کن. عددها را با نقطه جدا کن؛ نمونه: 10.29.31.6.23.19.21.27.5.36';$('entry').placeholder=started?'عدد جدید، مثلاً 17':'۱۰ عدد یا بیشتر';$('submitEntry').textContent=started?'ثبت عدد و تحلیل تازه':'ثبت سابقه و تحلیل';$('addHint').textContent=started?'برای ثبت عدد تازه، از همان یک کادر بالای صفحه استفاده کن.':'پس از ثبت حداقل ۱۰ عدد، همین کادر برای واردکردن عددهای جدید استفاده می‌شود.';}
+function syncEntry(){const started=spins.length>=10;$('entryTitle').textContent=started?'ثبت عدد جدید':'۱) ثبت سابقه شروع';$('entryHint').textContent=started?'عدد تازه را وارد کن؛ هر بار فقط یک عدد. پس از ثبت، همین کادر خالی می‌شود و تحلیل دوباره انجام می‌شود.':'ابتدا حداقل ۱۰ عدد وارد کن. عددها را با نقطه جدا کن؛ نمونه: 10.29.31.6.23.19.21.27.5.36';$('entry').placeholder=started?'عدد جدید، مثلاً 17':'۱۰ عدد یا بیشتر';$('submitEntry').textContent=started?'ثبت عدد و تحلیل تازه':'ثبت سابقه و تحلیل';}
 $('submitEntry').addEventListener('click',()=>{try{const a=parse($('entry').value);if(spins.length<10){if(a.length<10)throw Error('برای شروع حداقل ۱۰ عدد لازم است.');spins=a;outcomes=Array(a.length).fill(null);pendingPick=null;analysisNumber=0;save();report();$('entry').value='';syncEntry();message('سابقه ثبت شد و تحلیل انجام شد. از همین کادر عددهای بعدی را تک‌تک وارد کن.');}else{if(a.length!==1)throw Error('هر بار فقط یک عدد وارد کن.');const actual=a[0],old=pendingPick;outcomes.push(old===null?null:covered(actual,old));spins.push(actual);save();report();$('entry').value='';syncEntry();message(old!==null&&covered(actual,old)?'موفق! عدد در محدوده پنج خانه بود و سبز ثبت شد.':'عدد ثبت شد و تحلیل تازه انجام شد.');}}catch(e){message(e.message,true);}});
-$('analyzeNow').addEventListener('click',()=>{try{report();message('تحلیل دوباره با تمام سابقه انجام شد.');}catch(e){message(e.message,true);}});
 $('sample').addEventListener('click',()=>{$('entry').value='10.29.31.6.23.19.21.27.5.36';});
 $('reset').addEventListener('click',()=>{if(!confirm('تمام سابقه ذخیره‌شده پاک شود؟'))return;spins=[];outcomes=[];pendingPick=null;analysisNumber=0;save();draw();$('result').style.display='none';$('entry').value='';syncEntry();message('سابقه پاک شد.');});
 restore();draw();syncEntry();if(spins.length>=10){try{report();message('سابقه قبلی بازیابی شد؛ تحلیل آماده است. عدد تازه را در همان کادر وارد کن.');}catch(e){message('خطا در تحلیل سابقه: '+e.message,true);}}
