@@ -29,7 +29,8 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 <section class="card">
 <h2>۳) ثبت عدد جدید</h2><div class="hint">عدد تازه‌ای را که از چرخ رولت آمده وارد کن و دکمه ثبت را بزن. عدد به انتهای سابقه اضافه می‌شود، کادر خودکار خالی می‌شود و تحلیل دوباره انجام می‌شود.</div>
 <input id="next" inputmode="decimal" autocomplete="off" placeholder="عدد جدید، مثلاً 17">
-<button class="primary" id="add">ثبت عدد</button>
+<button class="primary" id="add">ثبت عدد و تحلیل تازه</button>
+<button class="secondary" id="analyzeNow" style="width:100%;margin-top:9px">تحلیل دوباره</button>
 <div id="result" class="result" aria-live="polite">
 <div class="hint" style="text-align:center">عدد مرکزی پیشنهادی بر اساس تمام سابقه ثبت‌شده</div>
 <div class="big" id="pick">—</div><div class="hint" style="text-align:center">فقط عدد مرکزی نمایش داده می‌شود؛ شما دو خانه در هر طرف آن را پوشش می‌دهید.</div>
@@ -94,6 +95,7 @@ function analyze(){
  let ranked=[];
  for(let n=0;n<=36;n++)if(n!==latest)ranked.push({n,s:score[n]});
  ranked.sort((x,y)=>y.s-x.s || wheel.indexOf(x.n)-wheel.indexOf(y.n));
+ if(!ranked.length)throw Error('داده کافی برای تحلیل وجود ندارد.');
  const pick=ranked[0].n, totalScore=ranked.reduce((s,x)=>s+x.s,0);
  const agreement=totalScore>0?Math.round((ranked[0].s/totalScore)*100):0;
  pendingPick=pick;
@@ -114,6 +116,7 @@ $('add').addEventListener('click',()=>{
  try{if(history.length<10)throw Error('ابتدا حداقل ۱۰ عدد را در بخش شروع ثبت کن.');const a=parse($('next').value);if(a.length!==1)throw Error('هر بار فقط یک عدد وارد کن.');const actual=a[0];if(pendingPick!==null)outcomes[history.length]=isCovered(actual,pendingPick);history.push(actual);save();saveOutcomes();report();$('next').value='';$('msg').textContent=outcomes[history.length-1]===true?'موفق! عدد در پنج خانه بود؛ با رنگ سبز ثبت شد.':'عدد ثبت شد؛ این بار خارج از پنج خانه بود.';$('msg').className='status';}
  catch(e){$('msg').textContent=e.message;$('msg').className='status error';}
 });
+$('analyzeNow').addEventListener('click',()=>{try{if(history.length<10)throw Error('برای تحلیل حداقل ۱۰ عدد لازم است.');report();$('msg').textContent='تحلیل تازه انجام شد.';$('msg').className='status';}catch(e){$('msg').textContent='خطای تحلیل: '+e.message;$('msg').className='status error';}});
 $('sample').onclick=()=>{$('initial').value='10.29.31.6.23.19.21.27.5.36';};
 $('reset').onclick=()=>{if(!confirm('تمام سابقه ذخیره‌شده پاک شود؟'))return;history=[];runCount=0;pendingPick=null;outcomes=[];save();saveOutcomes();draw();$('result').style.display='none';$('initial').value='';$('next').value='';$('msg').textContent='سابقه پاک شد.';$('msg').className='status';};
 load();loadOutcomes();draw();
