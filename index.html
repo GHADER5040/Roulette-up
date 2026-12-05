@@ -24,10 +24,12 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 <div class="row"><button class="secondary" id="sample">نمونه</button><button class="danger" id="reset">پاک کردن سابقه</button></div>
 <button class="primary" id="start">ثبت سابقه و تحلیل</button><div id="msg" class="status" aria-live="polite"></div>
 </section>
+
+<section class="card"><h2>سابقه ثبت‌شده</h2><div class="hint" id="count">۰ عدد</div><div class="history" id="history">هنوز عددی ثبت نشده است.</div></section>
 <section class="card">
-<h2>۲) ثبت چرخش بعدی</h2><div class="hint">پس از شروع، هر بار فقط عدد تازه را وارد کن. با ثبت هر عدد، تحلیل جدید خودکار اجرا می‌شود. می‌توانی چند عدد را هم با نقطه جدا کنی.</div>
-<input id="next" inputmode="decimal" autocomplete="off" placeholder="مثلاً 17">
-<button class="primary" id="add">ثبت عدد جدید و تحلیل دوباره</button>
+<h2>۳) ثبت عدد جدید</h2><div class="hint">عدد تازه‌ای را که از چرخ رولت آمده وارد کن و دکمه ثبت را بزن. عدد به انتهای سابقه اضافه می‌شود، کادر خودکار خالی می‌شود و تحلیل دوباره انجام می‌شود.</div>
+<input id="next" inputmode="decimal" autocomplete="off" placeholder="عدد جدید، مثلاً 17">
+<button class="primary" id="add">ثبت عدد</button>
 <div id="result" class="result" aria-live="polite">
 <div class="hint" style="text-align:center">عدد مرکزی پیشنهادی بر اساس تمام سابقه ثبت‌شده</div>
 <div class="big" id="pick">—</div><div class="hint" style="text-align:center">فقط عدد مرکزی نمایش داده می‌شود؛ شما دو خانه در هر طرف آن را پوشش می‌دهید.</div>
@@ -35,7 +37,6 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 <p class="hint" id="detail"></p><p class="hint" id="run"></p>
 </div>
 </section>
-<section class="card"><h2>سابقه ثبت‌شده</h2><div class="hint" id="count">۰ عدد</div><div class="history" id="history">هنوز عددی ثبت نشده است.</div></section>
 <footer>توجه: در رولت سالم، هر چرخش مستقل است و سابقه قبلی احتمال واقعی عدد بعدی را تغییر نمی‌دهد. این برنامه فقط فراوانی و الگوهای گذشته را گزارش می‌کند و برد را تضمین نمی‌کند.</footer>
 </main>
 <script>
