@@ -117,6 +117,6 @@ $('add').addEventListener('click',()=>{
 $('sample').onclick=()=>{$('initial').value='10.29.31.6.23.19.21.27.5.36';};
 $('reset').onclick=()=>{if(!confirm('تمام سابقه ذخیره‌شده پاک شود؟'))return;history=[];runCount=0;pendingPick=null;outcomes=[];save();saveOutcomes();draw();$('result').style.display='none';$('initial').value='';$('next').value='';$('msg').textContent='سابقه پاک شد.';$('msg').className='status';};
 load();loadOutcomes();draw();
-if(history.length>=10){$('msg').textContent='سابقه قبلی از حافظه گوشی بازیابی شد. برای ادامه، عدد جدید را در بخش دوم وارد کن.';$('msg').className='status';}
+if(history.length>=10){report();$('msg').textContent='سابقه قبلی از حافظه گوشی بازیابی شد. پیش‌بینی قبلی آماده بررسی است؛ عدد تازه را وارد کن.';$('msg').className='status';}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
