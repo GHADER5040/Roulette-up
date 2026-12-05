@@ -12,8 +12,8 @@ main{max-width:680px;margin:auto;padding:20px 14px 42px}.head{display:flex;gap:1
 input{width:100%;background:#0c1728;border:1px solid #40536e;border-radius:12px;padding:14px;color:white;font-size:18px;margin-top:8px;outline:none}
 button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#08271f;width:100%;margin-top:10px}.secondary{background:#2b3d56;color:#fff;flex:1}.danger{background:#62313b;color:#fff;flex:1}.row{display:flex;gap:9px;margin-top:9px}
 .status{min-height:24px;font-size:13px;color:#a9e8d5;margin-top:9px}.error{color:#ffb1a9}
-.result{display:none;background:#0c302f;border:1px solid #28695e;border-radius:15px;padding:15px;margin-top:12px}.big{font-size:46px;font-weight:bold;color:#72e6c6;text-align:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{background:#0c1728;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
-.history{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:13px;background:#17202d;border:1px solid #607086}.ball.red{background:#b83242;border:0}.ball.green{background:#16875c;border:0}
+.result{display:none;background:#0c302f;border:1px solid #28695e;border-radius:15px;padding:15px;margin-top:12px}.big{font-size:46px;font-weight:bold;color:#72e6c6;text-align:center}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.stat{background:#0c1728;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.history{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:13px;background:#17202d;border:1px solid #607086}.ball.red{background:#b83242;border:0}.ball.green{background:#16875c;border:0}.ball.success{background:#16875c;border:2px solid #8cf2c9;color:#fff}.ball.miss{opacity:.62}
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 </style></head>
 <body><main>
@@ -33,7 +33,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 <div id="result" class="result" aria-live="polite">
 <div class="hint" style="text-align:center">عدد مرکزی پیشنهادی بر اساس تمام سابقه ثبت‌شده</div>
 <div class="big" id="pick">—</div><div class="hint" style="text-align:center">فقط عدد مرکزی نمایش داده می‌شود؛ شما دو خانه در هر طرف آن را پوشش می‌دهید.</div>
-<div class="stats"><div class="stat"><b id="total">0</b><span>تعداد کل چرخش‌ها</span></div><div class="stat"><b id="hot">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="last">—</b><span>آخرین عدد</span></div></div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>تعداد کل چرخش‌ها</span></div><div class="stat"><b id="hot">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="last">—</b><span>آخرین عدد</span></div><div class="stat"><b id="successCount">0</b><span>تعداد موفقیت‌ها (از ۵ خانه)</span></div></div>
 <p class="hint" id="detail"></p><p class="hint" id="run"></p>
 </div>
 </section>
@@ -44,7 +44,12 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 const KEY='roulette-app-history-v2';
 const reds=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const $=id=>document.getElementById(id);
-let history=[],runCount=0;
+let history=[],runCount=0,pendingPick=null,outcomes=[];
+const OUTCOME_KEY='roulette-app-outcomes-v1';
+const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+function saveOutcomes(){try{localStorage.setItem(OUTCOME_KEY,JSON.stringify(outcomes));}catch(e){}}
+function loadOutcomes(){try{const a=JSON.parse(localStorage.getItem(OUTCOME_KEY)||'[]');if(Array.isArray(a))outcomes=a;}catch(e){outcomes=[];}}
+function isCovered(actual,center){const i=wheel.indexOf(center),j=wheel.indexOf(actual),d=Math.abs(i-j);return Math.min(d,37-d)<=2;}
 function digits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
 function parse(s){
  const t=digits(s).trim(); if(!t) return [];
@@ -59,12 +64,13 @@ function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array
 function color(n){return n===0?'green':reds.has(n)?'red':'black';}
 function draw(){
  $('count').textContent=history.length.toLocaleString('fa-IR')+' عدد ثبت شده';
- $('history').innerHTML=history.length?history.slice(-100).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'هنوز عددی ثبت نشده است.';
+ const offset=Math.max(0,history.length-100);
+ $('history').innerHTML=history.length?history.slice(-100).map((n,i)=>{const result=outcomes[offset+i];const cls=result===true?' success':result===false?' miss':'';return '<span class="ball '+color(n)+cls+'" title="'+(result===true?'موفق':result===false?'ناموفق':'ثبت اولیه')+'">'+n+'</span>';}).join(''):'هنوز عددی ثبت نشده است.';
+ $('successCount').textContent=outcomes.filter(x=>x===true).length.toLocaleString('fa-IR');
 }
 function analyze(){
  const data=history.slice(), counts=Array(37).fill(0);
  data.forEach(n=>counts[n]++);
- const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
  const pos=new Map(wheel.map((n,i)=>[n,i]));
  const latest=data[data.length-1], previous=data[data.length-2];
  const score=Array(37).fill(0), freq=Array(37).fill(0), neighbor=Array(37).fill(0), transition=Array(37).fill(0);
@@ -90,6 +96,7 @@ function analyze(){
  ranked.sort((x,y)=>y.s-x.s || wheel.indexOf(x.n)-wheel.indexOf(y.n));
  const pick=ranked[0].n, totalScore=ranked.reduce((s,x)=>s+x.s,0);
  const agreement=totalScore>0?Math.round((ranked[0].s/totalScore)*100):0;
+ pendingPick=pick;
  $('pick').textContent=pick;
  $('total').textContent=history.length;
  let hot=0;for(let n=1;n<37;n++)if(counts[n]>counts[hot])hot=n;
@@ -100,16 +107,16 @@ function analyze(){
 }
 function report(){draw();analyze();}
 $('start').addEventListener('click',()=>{
- try{const a=parse($('initial').value);if(a.length<10)throw Error('برای شروع حداقل ۱۰ عدد لازم است.');history=a;save();report();$('msg').textContent='سابقه اولیه ثبت شد؛ از اینجا به بعد هر عدد را در بخش دوم وارد کن.';$('msg').className='status';$('initial').value='';}
+ try{const a=parse($('initial').value);if(a.length<10)throw Error('برای شروع حداقل ۱۰ عدد لازم است.');history=a;outcomes=[];pendingPick=null;save();saveOutcomes();report();$('msg').textContent='سابقه اولیه ثبت شد؛ از اینجا به بعد هر عدد را در بخش دوم وارد کن.';$('msg').className='status';$('initial').value='';}
  catch(e){$('msg').textContent=e.message;$('msg').className='status error';}
 });
 $('add').addEventListener('click',()=>{
- try{if(history.length<10)throw Error('ابتدا حداقل ۱۰ عدد را در بخش شروع ثبت کن.');const a=parse($('next').value);if(!a.length)throw Error('عدد جدید را وارد کن.');history.push(...a);save();report();$('next').value='';$('msg').textContent='عدد ثبت شد و تحلیل تازه انجام شد.';$('msg').className='status';}
+ try{if(history.length<10)throw Error('ابتدا حداقل ۱۰ عدد را در بخش شروع ثبت کن.');const a=parse($('next').value);if(a.length!==1)throw Error('هر بار فقط یک عدد وارد کن.');const actual=a[0];if(pendingPick!==null)outcomes[history.length]=isCovered(actual,pendingPick);history.push(actual);save();saveOutcomes();report();$('next').value='';$('msg').textContent=outcomes[history.length-1]===true?'موفق! عدد در پنج خانه بود؛ با رنگ سبز ثبت شد.':'عدد ثبت شد؛ این بار خارج از پنج خانه بود.';$('msg').className='status';}
  catch(e){$('msg').textContent=e.message;$('msg').className='status error';}
 });
 $('sample').onclick=()=>{$('initial').value='10.29.31.6.23.19.21.27.5.36';};
-$('reset').onclick=()=>{if(!confirm('تمام سابقه ذخیره‌شده پاک شود؟'))return;history=[];runCount=0;save();draw();$('result').style.display='none';$('initial').value='';$('next').value='';$('msg').textContent='سابقه پاک شد.';$('msg').className='status';};
-load();draw();
+$('reset').onclick=()=>{if(!confirm('تمام سابقه ذخیره‌شده پاک شود؟'))return;history=[];runCount=0;pendingPick=null;outcomes=[];save();saveOutcomes();draw();$('result').style.display='none';$('initial').value='';$('next').value='';$('msg').textContent='سابقه پاک شد.';$('msg').className='status';};
+load();loadOutcomes();draw();
 if(history.length>=10){$('msg').textContent='سابقه قبلی از حافظه گوشی بازیابی شد. برای ادامه، عدد جدید را در بخش دوم وارد کن.';$('msg').className='status';}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
