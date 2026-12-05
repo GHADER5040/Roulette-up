@@ -12,7 +12,7 @@ main{max-width:680px;margin:auto;padding:20px 14px 42px}.head{display:flex;gap:1
 input{width:100%;background:#0c1728;border:1px solid #40536e;border-radius:12px;padding:14px;color:white;font-size:18px;margin-top:8px;outline:none}
 button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#08271f;width:100%;margin-top:10px}.secondary{background:#2b3d56;color:#fff;flex:1}.danger{background:#62313b;color:#fff;flex:1}.row{display:flex;gap:9px;margin-top:9px}
 .status{min-height:24px;font-size:13px;color:#a9e8d5;margin-top:9px}.error{color:#ffb1a9}
-.result{display:none;background:#0c302f;border:1px solid #28695e;border-radius:15px;padding:15px;margin-top:12px}.big{font-size:46px;font-weight:bold;color:#72e6c6;text-align:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{background:#0c1728;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.result{display:none;background:#0c302f;border:1px solid #28695e;border-radius:15px;padding:15px;margin-top:12px}.big{font-size:46px;font-weight:bold;color:#72e6c6;text-align:center}.cover{display:flex;direction:ltr;justify-content:center;gap:7px;margin:12px 0;flex-wrap:wrap}.cover-ball{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:bold;background:#26384d;border:2px solid #7890aa}.cover-ball.center{width:54px;height:54px;font-size:22px;background:#176c5b;border:2px solid #72e6c6;color:white}.cover-label{text-align:center;color:#a9b8cc;font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{background:#0c1728;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
 .history{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:13px;background:#17202d;border:1px solid #607086}.ball.red{background:#b83242;border:0}.ball.green{background:#16875c;border:0}
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 </style></head>
@@ -29,8 +29,8 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
 <input id="next" inputmode="decimal" autocomplete="off" placeholder="مثلاً 17">
 <button class="primary" id="add">ثبت عدد جدید و تحلیل دوباره</button>
 <div id="result" class="result" aria-live="polite">
-<div class="hint" style="text-align:center">یک پیشنهاد بر اساس ۱۰ چرخش آخر و سه روش آماری</div>
-<div class="big" id="pick">—</div><div class="hint" style="text-align:center">عدد پیشنهادی آماری؛ نه پیش‌بینی قطعی</div>
+<div class="hint" style="text-align:center">عدد مرکزی پیشنهادی بر اساس تمام سابقه ثبت‌شده</div>
+<div class="big" id="pick">—</div><div class="cover" id="cover" aria-label="پنج خانه متوالی روی چرخ"></div><div class="cover-label">دو خانه در هر طرف عدد مرکزی روی چرخ اروپایی</div><div class="hint" style="text-align:center">پنج عدد برای پوشش؛ پیشنهاد آماری و نه پیش‌بینی قطعی</div>
 <div class="stats"><div class="stat"><b id="total">0</b><span>تعداد کل چرخش‌ها</span></div><div class="stat"><b id="hot">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="last">—</b><span>آخرین عدد</span></div></div>
 <p class="hint" id="detail"></p><p class="hint" id="run"></p>
 </div>
@@ -61,15 +61,15 @@ function draw(){
  $('history').innerHTML=history.length?history.slice(-100).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'هنوز عددی ثبت نشده است.';
 }
 function analyze(){
- const window10=history.slice(-10), counts=Array(37).fill(0);
- window10.forEach(n=>counts[n]++);
+ const data=history.slice(), counts=Array(37).fill(0);
+ data.forEach(n=>counts[n]++);
  const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
  const pos=new Map(wheel.map((n,i)=>[n,i]));
- const latest=window10[window10.length-1], previous=window10[window10.length-2];
+ const latest=data[data.length-1], previous=data[data.length-2];
  const score=Array(37).fill(0), freq=Array(37).fill(0), neighbor=Array(37).fill(0), transition=Array(37).fill(0);
  for(let n=0;n<=36;n++)freq[n]=counts[n];
  // Wheel-neighborhood method: each recent result votes for the 1st and 2nd pockets on either side.
- for(const n of window10){
+ for(const n of data){
   const i=pos.get(n);
   for(const d of [-2,-1,1,2]){
    const candidate=wheel[(i+d+37)%37];
@@ -77,8 +77,8 @@ function analyze(){
   }
  }
  // Transition method: look for earlier appearances of the penultimate result and count what followed it.
- for(let i=0;i<history.length-1;i++){
-  if(history[i]===previous && i!==history.length-2)transition[history[i+1]]++;
+ for(let i=0;i<data.length-1;i++){
+  if(history[i]===previous && i!==data.length-2)transition[history[i+1]]++;
  }
  for(let n=0;n<=36;n++){
   if(n===latest)continue;
@@ -90,11 +90,14 @@ function analyze(){
  const pick=ranked[0].n, totalScore=ranked.reduce((s,x)=>s+x.s,0);
  const agreement=totalScore>0?Math.round((ranked[0].s/totalScore)*100):0;
  $('pick').textContent=pick;
+ const centerIndex=pos.get(pick);
+ const cover=[-2,-1,0,1,2].map(d=>wheel[(centerIndex+d+37)%37]);
+ $('cover').innerHTML=cover.map(n=>'<span class="cover-ball '+(n===pick?'center':'')+'" title="'+(n===pick?'عدد مرکزی':'همسایه روی چرخ')+'">'+n+'</span>').join('');
  $('total').textContent=history.length;
  let hot=0;for(let n=1;n<37;n++)if(counts[n]>counts[hot])hot=n;
  $('hot').textContent=hot;$('last').textContent=latest;
- $('detail').textContent='تحلیل فقط بر اساس ۱۰ چرخش آخر: فراوانی عدد '+pick+' برابر '+freq[pick]+'، امتیاز همسایه‌های چرخ '+neighbor[pick].toFixed(1)+' و الگوی تکرارِ قبل/بعد '+transition[pick]+'. قدرت توافق امتیازها: '+agreement+'٪ (احتمال واقعی برد نیست).';
- $('run').textContent='تحلیل تازه شماره '+(++runCount).toLocaleString('fa-IR')+' | کل سابقه: '+history.length.toLocaleString('fa-IR')+' | مبنای تحلیل: ۱۰ عدد آخر | آخرین ثبت: '+new Date().toLocaleTimeString('fa-IR');
+ $('detail').textContent='تحلیل بر اساس تمام '+data.length+' چرخش ثبت‌شده: فراوانی عدد '+pick+' برابر '+freq[pick]+'، امتیاز همسایه‌های چرخ '+neighbor[pick].toFixed(1)+' و الگوی تکرارِ قبل/بعد '+transition[pick]+'. قدرت توافق امتیازها: '+agreement+'٪ (احتمال واقعی برد نیست).';
+ $('run').textContent='تحلیل تازه شماره '+(++runCount).toLocaleString('fa-IR')+' | کل سابقه: '+history.length.toLocaleString('fa-IR')+' | مبنا: تمام سابقه از ۱۰ عدد شروع به بعد | آخرین ثبت: '+new Date().toLocaleTimeString('fa-IR');
  $('result').style.display='block';
 }
 function report(){draw();analyze();}
