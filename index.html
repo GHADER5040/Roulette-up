@@ -2,89 +2,92 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><meta name="description" content="تحلیل آماری آفلاین رولت اروپایی">
-<link rel="manifest" href="./manifest.webmanifest"><title>Roulette AI</title>
+<meta name="theme-color" content="#101827"><meta name="description" content="ثبت و بررسی آماری چرخش‌های رولت اروپایی">
+<link rel="manifest" href="./manifest.webmanifest"><title>Roulette App</title>
 <style>
-:root{color-scheme:dark;--muted:#9fb0c6;--accent:#39c6a5;--line:#29384e}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#111d30);color:#f4f7fb;font-family:Tahoma,Arial,sans-serif}
-main{max-width:620px;margin:auto;padding:22px 16px 40px}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 22px}
-.logo{width:46px;height:46px;border-radius:14px;background:#1e8e7a;display:grid;place-items:center;font-size:25px}
-h1{font-size:23px;margin:0}.sub,.hint{color:var(--muted);font-size:13px;line-height:1.8}.sub{margin-top:5px}
-.card{background:rgba(21,31,48,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
-h2{font-size:16px;margin:0 0 12px}input{width:100%;background:#0d1726;border:1px solid #35465e;border-radius:12px;padding:14px;color:white;font-size:18px;outline:none}
-button{border:0;border-radius:12px;padding:13px 16px;font-weight:bold;font-size:15px;cursor:pointer}
-.primary{background:var(--accent);color:#06251f;width:100%;margin-top:12px}.secondary{background:#26364d;color:#eef4fc}
-.row{display:flex;gap:9px;margin-top:10px}.row button{flex:1}
-.result{display:none;text-align:center;padding:20px;background:#102d32;border:1px solid #23685e;border-radius:16px;margin-top:14px}
-.num{font-size:64px;font-weight:bold;line-height:1.2;color:#65e3c2}.label{color:#b9d8d1;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:#0d1726;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--muted)}
-.error{color:#ffb4a9;font-size:13px;margin-top:8px;min-height:18px}.history{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.ball{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:bold;background:#26364d}
-.ball.red{background:#b83242}.ball.black{background:#17202d;border:1px solid #66758a}.ball.green{background:#16875c}
-footer{color:var(--muted);font-size:11px;line-height:1.9;margin:18px 4px}
-</style></head><body><main>
-<div class="brand"><div class="logo">🎯</div><div><h1>Roulette AI</h1><div class="sub">تحلیل آماری آفلاین رولت اروپایی (۰ تا ۳۶)</div></div></div>
-<section class="card"><h2>شروع برنامه: ۱۰ عدد اول</h2>
-<div class="hint">۱۰ عدد یا بیشتر را با نقطه جدا کن؛ مثال: 10.29.31.6.23.19.21.27.5.36</div>
-<input id="nums" inputmode="numeric" placeholder="۱۰ عدد اول را اینجا وارد کن" autocomplete="off"><div class="error" id="err"></div>
-<div class="row"><button class="secondary" id="demo">نمونه</button><button class="secondary" id="clear">پاک کردن همه</button></div>
-<button class="primary" id="analyze">ثبت سابقه اولیه</button>
-<div class="divider" style="height:1px;background:#29384e;margin:18px 0"></div>
-<h2>ادامه چرخش‌ها</h2><div class="hint">بعد از ثبت سابقه اولیه، هر بار فقط عدد تازه‌ای را که چرخ نشان می‌دهد وارد کن.</div>
-<input id="nextNum" inputmode="numeric" placeholder="عدد یا اعداد جدید (با نقطه جدا کن)" autocomplete="off">
-<button class="primary" id="addSpin">ثبت عددهای جدید و تحلیل دوباره</button>
-<p class="hint" id="analysisStatus" aria-live="polite">پس از ثبت عدد جدید، نتیجه و شماره تحلیل همین‌جا نمایش داده می‌شود.</p>
-<div class="result" id="result"><div class="label">عدد پیشنهادی الگوریتمی (صرفاً آزمایشی)</div><div class="num" id="pick">—</div>
-<div class="stats"><div class="stat"><b id="freq">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="recent">—</b><span>عدد با امتیاز اخیر</span></div><div class="stat"><b id="sector">—</b><span>تعداد کل چرخش‌ها</span></div></div>
-<p class="hint" id="explain"></p><p class="hint" id="analysisMeta" aria-live="polite"></p></div></section>
-<section class="card"><h2>ترتیب اعداد واردشده</h2><div class="hint">آخرین عدد در انتهای فهرست است.</div><div class="history" id="history"><span class="hint">هنوز عددی ثبت نشده است.</span></div></section>
-<footer>در رولت سالم، هر چرخش مستقل است و نتایج قبلی احتمال واقعی عدد بعدی را تغییر نمی‌دهد. این ابزار فقط الگوهای تاریخی را خلاصه می‌کند؛ پیش‌بینی قطعی یا تضمین برد نیست.</footer>
-</main><script>
-const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+:root{color-scheme:dark;--bg:#0b1220;--card:#172338;--line:#30415a;--muted:#a9b8cc;--green:#42d6ad;--red:#d94b5b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#14243a);color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 14px 42px}.head{display:flex;gap:12px;align-items:center;margin:6px 0 20px}.logo{background:#176c5b;border-radius:14px;padding:12px;font-size:25px}h1{font-size:22px;margin:0}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}h2{font-size:16px;margin:0 0 10px}
+input{width:100%;background:#0c1728;border:1px solid #40536e;border-radius:12px;padding:14px;color:white;font-size:18px;margin-top:8px;outline:none}
+button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#08271f;width:100%;margin-top:10px}.secondary{background:#2b3d56;color:#fff;flex:1}.danger{background:#62313b;color:#fff;flex:1}.row{display:flex;gap:9px;margin-top:9px}
+.status{min-height:24px;font-size:13px;color:#a9e8d5;margin-top:9px}.error{color:#ffb1a9}
+.result{display:none;background:#0c302f;border:1px solid #28695e;border-radius:15px;padding:15px;margin-top:12px}.big{font-size:46px;font-weight:bold;color:#72e6c6;text-align:center}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{background:#0c1728;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.history{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:13px;background:#17202d;border:1px solid #607086}.ball.red{background:#b83242;border:0}.ball.green{background:#16875c;border:0}
+footer{font-size:11px;color:var(--muted);line-height:1.9;margin:15px 3px}
+</style></head>
+<body><main>
+<header class="head"><div class="logo">🎯</div><div><h1>Roulette App</h1><div class="muted">ثبت پیوسته و تحلیل آماری رولت اروپایی (۰ تا ۳۶)</div></div></header>
+<section class="card">
+<h2>۱) ثبت سابقه شروع</h2><div class="hint">حداقل ۱۰ عدد وارد کن. عددها را با نقطه جدا کن؛ نمونه: 10.29.31.6.23.19.21.27.5.36</div>
+<input id="initial" inputmode="decimal" autocomplete="off" placeholder="۱۰ عدد یا بیشتر">
+<div class="row"><button class="secondary" id="sample">نمونه</button><button class="danger" id="reset">پاک کردن سابقه</button></div>
+<button class="primary" id="start">ثبت سابقه و تحلیل</button><div id="msg" class="status" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>۲) ثبت چرخش بعدی</h2><div class="hint">پس از شروع، هر بار فقط عدد تازه را وارد کن. با ثبت هر عدد، تحلیل جدید خودکار اجرا می‌شود. می‌توانی چند عدد را هم با نقطه جدا کنی.</div>
+<input id="next" inputmode="decimal" autocomplete="off" placeholder="مثلاً 17">
+<button class="primary" id="add">ثبت عدد جدید و تحلیل دوباره</button>
+<div id="result" class="result" aria-live="polite">
+<div class="hint" style="text-align:center">خلاصه آماری بر اساس تمام چرخش‌های ثبت‌شده</div>
+<div class="big" id="pick">—</div><div class="hint" style="text-align:center">عدد پیشنهادی آماری؛ نه پیش‌بینی قطعی</div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>تعداد کل چرخش‌ها</span></div><div class="stat"><b id="hot">—</b><span>پرتکرارترین عدد</span></div><div class="stat"><b id="last">—</b><span>آخرین عدد</span></div></div>
+<p class="hint" id="detail"></p><p class="hint" id="run"></p>
+</div>
+</section>
+<section class="card"><h2>سابقه ثبت‌شده</h2><div class="hint" id="count">۰ عدد</div><div class="history" id="history">هنوز عددی ثبت نشده است.</div></section>
+<footer>توجه: در رولت سالم، هر چرخش مستقل است و سابقه قبلی احتمال واقعی عدد بعدی را تغییر نمی‌دهد. این برنامه فقط فراوانی و الگوهای گذشته را گزارش می‌کند و برد را تضمین نمی‌کند.</footer>
+</main>
+<script>
+'use strict';
+const KEY='roulette-app-history-v2';
 const reds=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const $=id=>document.getElementById(id);
-function color(n){return n===0?'green':reds.has(n)?'red':'black'}
-function normalizeDigits(value){return String(value).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
-function parseValues(value){const raw=normalizeDigits(value).trim();return raw.split(/[^0-9]+/).filter(Boolean).map(Number);}
-function parse(){const a=parseValues($('nums').value);if(a.length<10||a.some(n=>!Number.isInteger(n)||n<0||n>36))throw Error('لطفاً حداقل ۱۰ عدد صحیح بین ۰ تا ۳۶ وارد کن. عددها را با نقطه یا فاصله جدا کن.');return a;}
-function analyze(a){
- const counts=Array(37).fill(0), recent=Array(37).fill(0);
- a.forEach((n,i)=>{counts[n]++;recent[n]+=Math.pow(0.94,a.length-1-i);});
- const last=a[a.length-1];
- const candidates=Array.from({length:37},(_,n)=>n).filter(n=>n!==last);
- const score=n=>counts[n]*0.35+recent[n]*0.65;
- const pick=candidates.reduce((best,n)=>score(n)>score(best)?n:best,candidates[0]);
- const frequent=counts.indexOf(Math.max(...counts));
- const recentBest=recent.indexOf(Math.max(...recent));
- return {pick,frequent,recentBest,count:a.length,last};
+let history=[],runCount=0;
+function digits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
+function parse(s){
+ const t=digits(s).trim(); if(!t) return [];
+ const parts=t.split(/[.،,؛;\s]+/).filter(Boolean);
+ if(parts.some(p=>!/^\d+$/.test(p))) throw Error('ورودی نامعتبر است؛ فقط عددهای ۰ تا ۳۶ را با نقطه جدا کن.');
+ const a=parts.map(Number);
+ if(a.some(n=>n<0||n>36)) throw Error('هر عدد باید بین ۰ تا ۳۶ باشد.');
+ return a;
 }
-
-let history=[];let analysisRuns=0;
-try{const saved=localStorage.getItem('roulette-history-v1');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed)&&parsed.every(n=>Number.isInteger(n)&&n>=0&&n<=36))history=parsed;}}catch(e){}
-function showHistory(){ $('history').innerHTML=history.length?history.slice(-60).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'<span class="hint">هنوز عددی ثبت نشده است.</span>'; }
-function saveHistory(){try{localStorage.setItem('roulette-history-v1',JSON.stringify(history));}catch(e){}}
-function showAnalysis(){if(history.length<10){$('err').textContent='ابتدا حداقل ۱۰ عدد اولیه را ثبت کن.';return;}const snapshot=history.slice();const r=analyze(snapshot);analysisRuns++;$('pick').textContent=r.pick;$('freq').textContent=r.frequent;$('recent').textContent=r.recentBest;$('sector').textContent=r.count;$('explain').textContent='تحلیل شماره '+analysisRuns+' با استفاده از تمام '+r.count+' چرخش انجام شد. آخرین عدد ثبت‌شده: '+r.last+'؛ ممکن است پیشنهاد با دور قبل یکسان باشد.';$('analysisMeta').textContent='تحلیل شماره: '+analysisRuns+' | داده‌های تحلیل‌شده: '+r.count;$('analysisStatus').textContent='✓ تحلیل تازه انجام شد | تحلیل شماره '+analysisRuns+' | '+r.count+' عدد بررسی شد | آخرین عدد: '+r.last+' | زمان: '+new Date().toLocaleTimeString('fa-IR');$('result').style.display='block';}
-$('analyze').onclick=()=>{try{const a=parse();$('err').textContent='';history=a;saveHistory();showHistory();showAnalysis();}catch(e){$('err').textContent=e.message;$('result').style.display='none';}};
-$('addSpin').addEventListener('click',function(event){
- event.preventDefault();
- try{
-  const field=$('nextNum');
-  const incoming=parseValues(field.value);
-  if(history.length<10) throw new Error('ابتدا ۱۰ عدد اولیه را در بخش شروع برنامه ثبت کن.');
-  if(incoming.length===0 || incoming.some(n=>!Number.isInteger(n)||n<0||n>36)) throw new Error('لطفاً یک عدد صحیح از ۰ تا ۳۶ وارد کن.');
-  history=history.concat(incoming);
-  saveHistory();
-  showHistory();
-  field.value='';
-  $('err').textContent='';
-  showAnalysis();
- }catch(e){
-  $('err').textContent=(e&&e.message)?e.message:'خطای ناشناخته';
-  $('analysisStatus').textContent='تحلیل انجام نشد: '+$('err').textContent;
- }
+function save(){try{localStorage.setItem(KEY,JSON.stringify(history));}catch(e){$('msg').textContent='ذخیره‌سازی در گوشی در دسترس نیست.';}}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a)&&a.every(n=>Number.isInteger(n)&&n>=0&&n<=36))history=a;}catch(e){history=[];}}
+function color(n){return n===0?'green':reds.has(n)?'red':'black';}
+function draw(){
+ $('count').textContent=history.length.toLocaleString('fa-IR')+' عدد ثبت شده';
+ $('history').innerHTML=history.length?history.slice(-100).map(n=>'<span class="ball '+color(n)+'">'+n+'</span>').join(''):'هنوز عددی ثبت نشده است.';
+}
+function analyze(){
+ const counts=Array(37).fill(0),recent=Array(37).fill(0);
+ history.forEach((n,i)=>{counts[n]++; if(i>=history.length-12) recent[n]++;});
+ let hot=0;for(let n=1;n<37;n++)if(counts[n]>counts[hot])hot=n;
+ let recentBest=0;for(let n=1;n<37;n++)if(recent[n]>recent[recentBest])recentBest=n;
+ const last=history[history.length-1];
+ // Ranking is descriptive only: frequency over full history + frequency in the latest 12 spins.
+ const score=n=>counts[n]+recent[n]*0.5;
+ let pick=0,best=-Infinity;
+ for(let n=0;n<=36;n++){if(n===last)continue;const v=score(n);if(v>best){best=v;pick=n;}}
+ runCount++;
+ $('pick').textContent=pick;$('total').textContent=history.length;$('hot').textContent=hot;$('last').textContent=last;
+ $('detail').textContent='عدد با بیشترین تکرار در ۱۲ چرخش آخر: '+recentBest+' | فراوانی پیشنهاد در کل سابقه: '+counts[pick]+' بار. در صورت برابر بودن امتیازها، اولین عدد انتخاب می‌شود.';
+ $('run').textContent='تحلیل شماره '+runCount.toLocaleString('fa-IR')+' | داده بررسی‌شده: '+history.length.toLocaleString('fa-IR')+' چرخش | آخرین ثبت: '+new Date().toLocaleTimeString('fa-IR');
+ $('result').style.display='block';
+}
+function report(){draw();analyze();}
+$('start').addEventListener('click',()=>{
+ try{const a=parse($('initial').value);if(a.length<10)throw Error('برای شروع حداقل ۱۰ عدد لازم است.');history=a;save();report();$('msg').textContent='سابقه اولیه ثبت شد؛ از اینجا به بعد هر عدد را در بخش دوم وارد کن.';$('msg').className='status';$('initial').value='';}
+ catch(e){$('msg').textContent=e.message;$('msg').className='status error';}
 });
-$('demo').onclick=()=>{$('nums').value='10.29.31.6.23.19.21.27.5.36';$('analyze').click()};
-$('clear').onclick=()=>{history=[];saveHistory();$('nums').value='';$('nextNum').value='';$('err').textContent='سابقه پاک شد.';$('result').style.display='none';showHistory();};
-showHistory();if(history.length>=10)showAnalysis();
+$('add').addEventListener('click',()=>{
+ try{if(history.length<10)throw Error('ابتدا حداقل ۱۰ عدد را در بخش شروع ثبت کن.');const a=parse($('next').value);if(!a.length)throw Error('عدد جدید را وارد کن.');history.push(...a);save();report();$('next').value='';$('msg').textContent='عدد ثبت شد و تحلیل تازه انجام شد.';$('msg').className='status';}
+ catch(e){$('msg').textContent=e.message;$('msg').className='status error';}
+});
+$('sample').onclick=()=>{$('initial').value='10.29.31.6.23.19.21.27.5.36';};
+$('reset').onclick=()=>{if(!confirm('تمام سابقه ذخیره‌شده پاک شود؟'))return;history=[];runCount=0;save();draw();$('result').style.display='none';$('initial').value='';$('next').value='';$('msg').textContent='سابقه پاک شد.';$('msg').className='status';};
+load();draw();
+if(history.length>=10){$('msg').textContent='سابقه قبلی از حافظه گوشی بازیابی شد. برای ادامه، عدد جدید را در بخش دوم وارد کن.';$('msg').className='status';}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
