@@ -93,20 +93,37 @@ function render(){
   row.append(a,c,b);$('history').appendChild(row);
  });
 }
+let submitting=false;
 function submit(){
- const raw=faDigits($('number').value).trim();
+ if(submitting)return;
+ const field=$('number');
+ const raw=faDigits(field.value).trim();
  if(!/^\d{1,2}$/.test(raw)){say('لطفاً فقط یک عدد از ۰ تا ۳۶ وارد کن.',true);return;}
  const n=Number(raw);if(n>36){say('عدد باید بین ۰ تا ۳۶ باشد.',true);return;}
- if(spins.length&&pending.length){
-  const hit=pending.some(center=>covered(center,n));
-  checks.push({actual:n,picks:pending.slice(),hit});
+ submitting=true;
+ $('submit').disabled=true;
+ try{
+  const previous=pending.slice(0,1);
+  if(spins.length&&previous.length){
+   const hit=previous.some(center=>covered(center,n));
+   checks.push({actual:n,picks:previous,hit});
+  }
+  spins.push(n);
+  field.value='';
+  const next=calculate();
+  if(!Array.isArray(next)||next.length!==1||!Number.isInteger(next[0])){
+   throw new Error('تحلیلگر نتوانست پیشنهاد معتبر بسازد.');
+  }
+  pending=next;
+  save();
+  render();
+  say('عدد '+n+' ثبت شد؛ تحلیل تازه شماره '+spins.length+' انجام شد. پیشنهاد فعلی: '+pending[0]+'.');
+ }catch(error){
+  say('خطا هنگام تحلیل: '+(error&&error.message?error.message:'خطای نامشخص')+'؛ لطفاً از صفحه عکس بفرست.',true);
+ }finally{
+  submitting=false;
+  $('submit').disabled=false;
  }
- spins.push(n);
- pending=[];
- render();
- pending=calculate();
- save();render();$('number').value='';$('number').focus();
- say('عدد '+n+' ثبت شد؛ تحلیل تازه شماره '+spins.length+' انجام شد. پیشنهاد فعلی: '+pending[0]+'.');
 }
 $('submit').addEventListener('click',submit);
 $('number').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
