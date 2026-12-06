@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۵ · محاسبه مجدد با وزن تازگی</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۶ · تحلیل بدون کپی عدد ورودی</div></header>
 <section class="card">
 <div class="entry-grid">
  <div class="entry-box">
@@ -79,7 +79,9 @@ function load(){
  }catch(e){spins=[];pending=[];checks=[];analysis={score:0,count:0};}
 }
 function calculate(){
- const sample=spins.slice(-10);
+ // آخرین عدد فقط نتیجه تازه‌وارد است؛ برای جلوگیری از کپی شدن آن،
+ // پیشنهاد چرخش بعد از ۱۰ نتیجه پیش از آن محاسبه می‌شود.
+ const sample=spins.slice(-11,-1);
  if(!sample.length){analysis={score:0,count:0,sampleSize:0};return null;}
  const older=sample.slice(0,5),recent=sample.slice(-5);
  const weighted=Array(37).fill(0),count=Array(37).fill(0),lastGap=Array(37).fill(99);
