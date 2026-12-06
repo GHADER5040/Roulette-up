@@ -22,10 +22,19 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <body><main>
 <header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۹ · تحلیل تطبیقی ۱۰ چرخش آخر</div></header>
 <section class="card">
-<label for="number">عدد خارج‌شده از چرخ رولت (۰ تا ۳۶)</label>
-<input id="number" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۲" maxlength="2">
-<button class="primary" id="submit">ثبت عدد و تحلیل جدید</button>
-<div id="status" class="status" aria-live="polite">عددها را یکی‌یکی ثبت کن. بعد از هر ثبت، فقط یک گزینه برای دور بعد نمایش داده می‌شود.</div>
+<div class="entry-grid">
+ <div class="entry-box">
+  <label for="number">۱. عددی که از رولت آمده</label>
+  <input id="number" inputmode="numeric" autocomplete="off" placeholder="۰ تا ۳۶" maxlength="2">
+ </div>
+ <div class="entry-box">
+  <label>۲. تحلیل فوری برای چرخش بعد</label>
+  <div id="liveResult" class="analysis-value" aria-live="polite">—</div>
+  <div class="hint" id="liveHint" style="text-align:center">پس از ثبت عدد</div>
+ </div>
+</div>
+<button class="primary" id="submit">ثبت عدد و تحلیل فوری</button>
+<div id="status" class="status" aria-live="polite">عدد را وارد کن؛ نتیجه تحلیل در کادر سمت راست نمایش داده می‌شود.</div>
 </section>
 <section class="card" aria-live="polite">
 <strong>گزینه تحلیل برای چرخش بعدی</strong>
@@ -50,64 +59,91 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <script>
 'use strict';
 const KEY='roulette-analyzer-v5';
-
 const $=id=>document.getElementById(id);
 let spins=[],pending=[],checks=[],analysis={score:0,count:0};
+let busy=false;
 function faDigits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
+function toFa(s){return String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);}
 function say(s,bad=false){$('status').textContent=s;$('status').className=bad?'status error':'status';}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,pending,checks,analysis}));}catch(e){say('ذخیره در حافظه گوشی انجام نشد؛ فضای مرورگر را بررسی کن.',true);}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,pending,checks,analysis}));}catch(e){say('ذخیره‌سازی انجام نشد؛ حافظه مرورگر را بررسی کن.',true);}}
 function load(){
  try{
-  let d=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);pending=Array.isArray(d.pending)?d.pending.filter(n=>Number.isInteger(n)&&n>=0&&n<=36).slice(0,1):[];checks=Array.isArray(d.checks)?d.checks:[];analysis=d.analysis&&typeof d.analysis==='object'?d.analysis:{score:0,count:0};return;}
-  const old=JSON.parse(localStorage.getItem('roulette-app-history-v3')||localStorage.getItem('roulette-app-history-v2')||'[]');
-  if(Array.isArray(old))spins=old.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);
- }catch(e){spins=[];pending=[];checks=[];}
+  const d=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(d&&Array.isArray(d.spins)){
+   spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);
+   pending=Array.isArray(d.pending)?d.pending.filter(n=>Number.isInteger(n)&&n>=0&&n<=36).slice(0,1):[];
+   checks=Array.isArray(d.checks)?d.checks:[];
+   analysis=d.analysis&&typeof d.analysis==='object'?d.analysis:{score:0,count:0};
+  }
+ }catch(e){spins=[];pending=[];checks=[];analysis={score:0,count:0};}
 }
 function calculate(){
- // Analyze only the latest ten outcomes. All scores are heuristic indicators,
- // not probabilities: fair roulette spins remain independent.
  const sample=spins.slice(-10);
- const older=sample.slice(0,5), recent=sample.slice(-5);
- const count=Array(37).fill(0), weighted=Array(37).fill(0);
- const lastGap=Array(37).fill(99);
- sample.forEach((n,i)=>{
-  count[n]++;
-  weighted[n]+=(i+1); // newer observations receive more weight
-  lastGap[n]=sample.length-1-i;
- });
+ if(!sample.length){analysis={score:0,count:0,sampleSize:0};return null;}
+ const older=sample.slice(0,5),recent=sample.slice(-5);
+ const count=Array(37).fill(0),weighted=Array(37).fill(0),lastGap=Array(37).fill(99);
+ sample.forEach((n,i)=>{count[n]++;weighted[n]+=i+1;lastGap[n]=sample.length-1-i;});
  const maxWeighted=Math.max(1,...weighted);
- const maxCount=Math.max(1,...count);
- // Detect a descriptive shift between the first and second halves of the window.
- // Four number bands and parity are used only to measure distribution change.
  const band=n=>n===0?0:Math.min(3,Math.ceil(n/12));
  function distribution(arr,kind){
-  const bins=kind==='band'?4:2, out=Array(bins).fill(0);
-  arr.forEach(n=>{const k=kind==='band'?band(n):(n%2);out[k]++;});
+  const out=Array(kind==='band'?4:2).fill(0);
+  arr.forEach(n=>{out[kind==='band'?band(n):n%2]++;});
   return out.map(v=>v/Math.max(1,arr.length));
  }
- function distance(a,b){return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/2;}
- const bandShift=distance(distribution(older,'band'),distribution(recent,'band'));
- const parityShift=distance(distribution(older,'parity'),distribution(recent,'parity'));
- const shift=Math.min(1,(bandShift+parityShift)/2);
- // When the two halves differ more, give the newest-half trend slightly more weight.
- const trendWeight=0.22+0.12*shift;
- const frequencyWeight=0.58-0.08*shift;
- const recencyWeight=1-frequencyWeight-trendWeight;
- const olderCount=Array(37).fill(0),recentCount=Array(37).fill(0);
- older.forEach(n=>olderCount[n]++);
- recent.forEach(n=>recentCount[n]++);
- const score=Array(37).fill(0);
- for(let n=0;n<=36;n++){
-  const freq=weighted[n]/maxWeighted;
-  const trend=(recentCount[n]-olderCount[n]+5)/10;
-  const recency=lastGap[n]===99?0:(sample.length-lastGap[n])/Math.max(1,sample.length);
-  score[n]=100*(frequencyWeight*freq+trendWeight*trend+recencyWeight*recency);
+ function distance(a,b){return a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/2;}
+ const shift=Math.min(1,(distance(distribution(older,'band'),distribution(recent,'band'))+distance(distribution(older,'parity'),distribution(recent,'parity')))/2);
+ const trendWeight=0.22+0.12*shift,frequencyWeight=0.58-0.08*shift,recencyWeight=1-frequencyWeight-trendWeight;
+ const oldCount=Array(37).fill(0),newCount=Array(37).fill(0);
+ older.forEach(n=>oldCount[n]++);recent.forEach(n=>newCount[n]++);
+ const scores=Array(37).fill(0);
+ for(let n=0;n<37;n++){
+  const frequency=weighted[n]/maxWeighted;
+  const trend=(newCount[n]-oldCount[n]+5)/10;
+  const recency=lastGap[n]===99?0:(sample.length-lastGap[n])/sample.length;
+  scores[n]=100*(frequencyWeight*frequency+trendWeight*trend+recencyWeight*recency);
  }
- const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>
-  score[b]-score[a] || count[b]-count[a] || lastGap[a]-lastGap[b] || a-b
- );
+ const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>scores[b]-scores[a]||count[b]-count[a]||lastGap[a]-lastGap[b]||a-b);
  const best=ranked[0];
- analysis={score:score[best],count:count[best],shift:shift,sampleSize:sample.length};
- return [best];
-}>
+ analysis={score:scores[best],count:count[best],shift,sampleSize:sample.length};
+ return best;
+}
+function render(){
+ const best=calculate();
+ $('liveResult').textContent=best===null?'—':toFa(best);
+ $('liveHint').textContent=best===null?'پس از ثبت عدد':'بر پایه '+toFa(Math.min(10,spins.length))+' نتیجه آخر';
+ $('score').textContent=toFa(Math.round(analysis.score||0));
+ $('count').textContent=toFa(analysis.count||0);
+ $('total').textContent=toFa(spins.length);
+ const hits=checks.filter(c=>c&&c.hit===true).length;
+ $('hits').textContent=toFa(hits);
+ $('rate').textContent=toFa(checks.length?Math.round(hits/checks.length*100):0)+'٪';
+ const history=$('history');history.textContent='';
+ if(!checks.length)history.textContent='هنوز نتیجه‌ای برای بررسی وجود ندارد.';
+ else checks.slice().reverse().slice(0,30).forEach(c=>{
+  const line=document.createElement('div');line.className='entry';
+  const a=document.createElement('span');a.textContent='پیشنهاد '+toFa(c.predicted)+' ← نتیجه '+toFa(c.actual);
+  const b=document.createElement('strong');b.className=c.hit?'good':'bad';b.textContent=c.hit?'تطابق دقیق':'عدم تطابق';
+  line.append(a,b);history.append(line);
+ });
+}
+function submitNumber(){
+ if(busy)return;
+ const raw=faDigits($('number').value.trim());
+ if(!/^(0|[1-9]\d?)$/.test(raw)||Number(raw)>36){say('فقط یک عدد از ۰ تا ۳۶ وارد کن.',true);$('number').focus();return;}
+ busy=true;$('submit').disabled=true;
+ try{
+  const actual=Number(raw);
+  if(pending.length){const predicted=pending[0];checks.push({predicted,actual,hit:predicted===actual});pending=[];}
+  spins.push(actual);
+  const next=calculate();pending=next===null?[]:[next];
+  save();render();say('ثبت شد؛ تحلیل جدید در کادر سمت راست آماده است.');
+  $('number').value='';$('number').focus();
+ }catch(e){say('در تحلیل خطایی رخ داد. دوباره تلاش کن.',true);}
+ finally{busy=false;$('submit').disabled=false;}
+}
+load();render();
+if(spins.length)say('تاریخچه قبلی حفظ شد؛ عدد بعدی را وارد کن.');
+$('submit').addEventListener('click',submitNumber);
+$('number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitNumber();}});
+</script>
+</body></html>
