@@ -56,7 +56,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,pending,check
 function load(){
  try{
   let d=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);pending=Array.isArray(d.pending)?d.pending.filter(n=>Number.isInteger(n)&&n>=0&&n<=36):[];checks=Array.isArray(d.checks)?d.checks:[];return;}
+  if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);pending=Array.isArray(d.pending)?d.pending.filter(n=>Number.isInteger(n)&&n>=0&&n<=36).slice(0,1):[];checks=Array.isArray(d.checks)?d.checks:[];return;}
   const old=JSON.parse(localStorage.getItem('roulette-app-history-v3')||localStorage.getItem('roulette-app-history-v2')||'[]');
   if(Array.isArray(old))spins=old.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);
  }catch(e){spins=[];pending=[];checks=[];}
@@ -79,7 +79,7 @@ function render(){
  $('hits').textContent=hits.toLocaleString('fa-IR');
  $('rate').textContent=(checks.length?Math.round(hits/checks.length*100):0).toLocaleString('fa-IR')+'٪';
  $('picks').innerHTML='';
- if(pending.length){pending.forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
+ if(pending.length){pending.slice(0,1).forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
  else $('picks').textContent='پس از ثبت اولین عدد نمایش داده می‌شود.';
  $('explain').textContent=pending.length?'این عدد، پیشنهاد ثبت‌شده برای چرخش بعدی است؛ عدد واقعی بعدی با همین عدد سنجیده می‌شود.':'برای شروع یک عدد ثبت کن.';
  $('history').innerHTML='';
