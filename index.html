@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۳ · نمایش فقط خروجی تحلیل</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۴ · اصلاح فرمول پیشنهاد</div></header>
 <section class="card">
 <div class="entry-grid">
  <div class="entry-box">
@@ -93,17 +93,16 @@ function calculate(){
  }
  function distance(a,b){return a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/2;}
  const shift=Math.min(1,(distance(distribution(older,'band'),distribution(recent,'band'))+distance(distribution(older,'parity'),distribution(recent,'parity')))/2);
- const trendWeight=0.22+0.12*shift,frequencyWeight=0.58-0.08*shift,recencyWeight=1-frequencyWeight-trendWeight;
+ const trendWeight=0.30+0.10*shift,frequencyWeight=1-trendWeight;
  const oldCount=Array(37).fill(0),newCount=Array(37).fill(0);
  older.forEach(n=>oldCount[n]++);recent.forEach(n=>newCount[n]++);
  const scores=Array(37).fill(0);
  for(let n=0;n<37;n++){
-  const frequency=weighted[n]/maxWeighted;
+  const frequency=count[n]/Math.max(1,sample.length);
   const trend=(newCount[n]-oldCount[n]+5)/10;
-  const recency=lastGap[n]===99?0:(sample.length-lastGap[n])/sample.length;
-  scores[n]=100*(frequencyWeight*frequency+trendWeight*trend+recencyWeight*recency);
+  scores[n]=100*(frequencyWeight*frequency+trendWeight*trend);
  }
- const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>scores[b]-scores[a]||count[b]-count[a]||lastGap[a]-lastGap[b]||a-b);
+ const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>scores[b]-scores[a]||count[b]-count[a]||a-b);
  const best=ranked[0];
  analysis={score:scores[best],count:count[best],shift,sampleSize:sample.length};
  return best;
