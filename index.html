@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">ثبت هر عدد · تحلیل یک گزینه برای چرخش بعدی</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۳ · با هر ثبت، تحلیل دوباره محاسبه می‌شود</div></header>
 <section class="card">
 <label for="number">عدد خارج‌شده از چرخ رولت (۰ تا ۳۶)</label>
 <input id="number" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۲" maxlength="2">
@@ -81,7 +81,7 @@ function render(){
  $('picks').innerHTML='';
  if(pending.length){pending.slice(0,1).forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
  else $('picks').textContent='پس از ثبت اولین عدد نمایش داده می‌شود.';
- $('explain').textContent=pending.length?'این عدد، پیشنهاد ثبت‌شده برای چرخش بعدی است؛ عدد واقعی بعدی با همین عدد سنجیده می‌شود.':'برای شروع یک عدد ثبت کن.';
+ $('explain').textContent=pending.length?'تحلیل تازه شماره '+spins.length+' انجام شد. پیشنهاد این چرخش: '+pending[0]+'. با ثبت عدد بعدی، همین پیشنهاد ارزیابی می‌شود.':'برای شروع یک عدد ثبت کن.';
  $('history').innerHTML='';
  if(!checks.length){$('history').textContent='هنوز نتیجه‌ای برای بررسی وجود ندارد.';return;}
  checks.slice().reverse().slice(0,30).forEach(x=>{
@@ -101,9 +101,11 @@ function submit(){
   checks.push({actual:n,picks:pending.slice(),hit});
  }
  spins.push(n);
+ pending=[];
+ render();
  pending=calculate();
  save();render();$('number').value='';$('number').focus();
- say(checks.length?(checks[checks.length-1].hit?'موفقیت! عدد در یک گزینه قبلی بود؛ تحلیل تازه انجام شد.':'ثبت شد؛ این عدد با گزینه قبلی یکی نبود. تحلیل تازه انجام شد.'):'عدد اول ثبت شد؛ یک گزینه تحلیل آماده است.');
+ say('عدد '+n+' ثبت شد؛ تحلیل تازه شماره '+spins.length+' انجام شد. پیشنهاد فعلی: '+pending[0]+'.');
 }
 $('submit').addEventListener('click',submit);
 $('number').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
