@@ -33,15 +33,15 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <div class="hint" id="explain">فقط یک عدد مستقل پیشنهاد می‌شود. پوشش اطراف آن، در صورت تمایل، با خود شماست.</div>
 <div class="stats">
 <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
-<div class="stat"><b id="hits">۰</b><span class="hint">موفقیت‌ها</span></div>
-<div class="stat"><b id="rate">۰٪</b><span class="hint">درصد موفقیت</span></div>
+<div class="stat"><b id="hits">۰</b><span class="hint">تطابق دقیق</span></div>
+<div class="stat"><b id="rate">۰٪</b><span class="hint">درصد تطابق</span></div>
 </div>
 </section>
 <section class="card">
 <strong>نتایج بررسی تحلیل‌های قبلی</strong>
 <div id="history" class="history hint">هنوز نتیجه‌ای برای بررسی وجود ندارد.</div>
 </section>
-<footer>روش پیشنهاد: امتیازدهی به فراوانی خودِ هر عدد با وزن بیشتر برای نتایج جدیدتر؛ هیچ همسایگی یا ترتیب فیزیکی چرخ در انتخاب عدد دخالت ندارد. موفقیت آماری فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی دقیقاً بیرون بیاید. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
+<footer>روش پیشنهاد: امتیازدهی به فراوانی خودِ هر عدد با وزن بیشتر برای نتایج جدیدتر؛ هیچ همسایگی یا ترتیب فیزیکی چرخ در انتخاب عدد دخالت ندارد. تطابق دقیق فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی بیرون بیاید؛ برد شرط‌بندی با پوشش شخصی شما جداگانه محاسبه نمی‌شود. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
 </main>
 <script>
 'use strict';
@@ -83,7 +83,7 @@ function render(){
  checks.slice().reverse().slice(0,30).forEach(x=>{
   const row=document.createElement('div');row.className='entry';
   const a=document.createElement('span');a.textContent='عدد واقعی: '+x.actual.toLocaleString('fa-IR');
-  const b=document.createElement('span');b.className=x.hit?'good':'bad';b.textContent=x.hit?'✓ موفق':'✕ ناموفق';
+  const b=document.createElement('span');b.className=x.hit?'good':'bad';b.textContent=x.hit?'✓ تطابق دقیق':'✕ عدم تطابق';
   const c=document.createElement('span');c.textContent='پیشنهاد: '+x.picks.join('، ');
   row.append(a,c,b);$('history').appendChild(row);
  });
