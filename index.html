@@ -81,7 +81,7 @@ function render(){
  const hits=checks.filter(x=>x.hit).length;
  $('hits').textContent=hits.toLocaleString('fa-IR');
  $('rate').textContent=(checks.length?Math.round(hits/checks.length*100):0).toLocaleString('fa-IR')+'٪';
- $('score').textContent=Number(analysis.score||0).toFixed(2).replace('.', '٫').replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+ $('score').textContent=Number(analysis.score||0).toFixed(2).replace('.', '٫').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
  $('count').textContent=Number(analysis.count||0).toLocaleString('fa-IR');
  $('picks').innerHTML='';
  if(pending.length){pending.slice(0,1).forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
