@@ -20,17 +20,17 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">ثبت هر عدد · تحلیل پنج گزینه برای چرخش بعدی</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">ثبت هر عدد · تحلیل یک گزینه برای چرخش بعدی</div></header>
 <section class="card">
 <label for="number">عدد خارج‌شده از چرخ رولت (۰ تا ۳۶)</label>
 <input id="number" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۲" maxlength="2">
 <button class="primary" id="submit">ثبت عدد و تحلیل جدید</button>
-<div id="status" class="status" aria-live="polite">عددها را یکی‌یکی ثبت کن. بعد از هر ثبت، پنج گزینه برای دور بعد نمایش داده می‌شود.</div>
+<div id="status" class="status" aria-live="polite">عددها را یکی‌یکی ثبت کن. بعد از هر ثبت، فقط یک گزینه برای دور بعد نمایش داده می‌شود.</div>
 </section>
 <section class="card" aria-live="polite">
-<strong>پنج گزینه تحلیل برای چرخش بعدی</strong>
+<strong>گزینه تحلیل برای چرخش بعدی</strong>
 <div id="picks" class="picks"><span class="hint">پس از ثبت اولین عدد نمایش داده می‌شود.</span></div>
-<div class="hint" id="explain">با ثبت عدد بعدی، برنامه بررسی می‌کند آیا عدد واقعی بین پنج گزینه قبلی بوده است یا نه.</div>
+<div class="hint" id="explain">با ثبت عدد بعدی، برنامه بررسی می‌کند آیا عدد واقعی با گزینه قبلی یکی بوده است یا نه.</div>
 <div class="stats">
 <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
 <div class="stat"><b id="hits">۰</b><span class="hint">موفقیت‌ها</span></div>
@@ -71,7 +71,7 @@ function calculate(){
   }
  }
  const latest=spins[spins.length-1];
- return Array.from({length:37},(_,n)=>n).filter(n=>n!==latest).sort((a,b)=>score[b]-score[a]||a-b).slice(0,5);
+ return Array.from({length:37},(_,n)=>n).filter(n=>n!==latest).sort((a,b)=>score[b]-score[a]||a-b).slice(0,1);
 }
 function render(){
  $('total').textContent=spins.length.toLocaleString('fa-IR');
@@ -81,7 +81,7 @@ function render(){
  $('picks').innerHTML='';
  if(pending.length){pending.forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
  else $('picks').textContent='پس از ثبت اولین عدد نمایش داده می‌شود.';
- $('explain').textContent=pending.length?'این پنج عدد، پیشنهادهای ثبت‌شده برای چرخش بعدی هستند؛ عدد واقعی بعدی با همین پنج عدد سنجیده می‌شود.':'برای شروع یک عدد ثبت کن.';
+ $('explain').textContent=pending.length?'این عدد، پیشنهاد ثبت‌شده برای چرخش بعدی است؛ عدد واقعی بعدی با همین عدد سنجیده می‌شود.':'برای شروع یک عدد ثبت کن.';
  $('history').innerHTML='';
  if(!checks.length){$('history').textContent='هنوز نتیجه‌ای برای بررسی وجود ندارد.';return;}
  checks.slice().reverse().slice(0,30).forEach(x=>{
@@ -103,7 +103,7 @@ function submit(){
  spins.push(n);
  pending=calculate();
  save();render();$('number').value='';$('number').focus();
- say(checks.length?(checks[checks.length-1].hit?'موفقیت! عدد در پنج گزینه قبلی بود؛ تحلیل تازه انجام شد.':'ثبت شد؛ این عدد در پنج گزینه قبلی نبود. تحلیل تازه انجام شد.'):'عدد اول ثبت شد؛ پنج گزینه تحلیل آماده است.');
+ say(checks.length?(checks[checks.length-1].hit?'موفقیت! عدد در یک گزینه قبلی بود؛ تحلیل تازه انجام شد.':'ثبت شد؛ این عدد با گزینه قبلی یکی نبود. تحلیل تازه انجام شد.'):'عدد اول ثبت شد؛ یک گزینه تحلیل آماده است.');
 }
 $('submit').addEventListener('click',submit);
 $('number').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
