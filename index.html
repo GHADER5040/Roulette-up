@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۷ · امتیاز و فراوانی پیشنهاد</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۸ · تحلیل ترکیبی بازه‌های ۱۰، ۲۰، ۵۰ و ۱۰۰ چرخش</div></header>
 <section class="card">
 <label for="number">عدد خارج‌شده از چرخ رولت (۰ تا ۳۶)</label>
 <input id="number" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۲" maxlength="2">
@@ -45,7 +45,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <strong>نتایج بررسی تحلیل‌های قبلی</strong>
 <div id="history" class="history hint">هنوز نتیجه‌ای برای بررسی وجود ندارد.</div>
 </section>
-<footer>روش پیشنهاد: امتیازدهی به فراوانی خودِ هر عدد با وزن بیشتر برای نتایج جدیدتر؛ هیچ همسایگی یا ترتیب فیزیکی چرخ در انتخاب عدد دخالت ندارد. تطابق دقیق فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی بیرون بیاید؛ برد شرط‌بندی با پوشش شخصی شما جداگانه محاسبه نمی‌شود. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
+<footer>روش پیشنهاد: ترکیب آماری بازه‌های ۱۰، ۲۰، ۵۰ و ۱۰۰ چرخش و کل تاریخچه با هموارسازی؛ هیچ همسایگی یا ترتیب فیزیکی چرخ در انتخاب عدد دخالت ندارد. تطابق دقیق فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی بیرون بیاید؛ برد شرط‌بندی با پوشش شخصی شما جداگانه محاسبه نمی‌شود. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
 </main>
 <script>
 'use strict';
@@ -65,14 +65,25 @@ function load(){
  }catch(e){spins=[];pending=[];checks=[];}
 }
 function calculate(){
- const score=Array(37).fill(0),count=Array(37).fill(0);
- for(let i=0;i<spins.length;i++){
-  const age=spins.length-1-i;
-  const recency=Math.pow(0.985,age);
-  score[spins[i]]+=recency;
-  count[spins[i]]++;
+ const count=Array(37).fill(0);
+ for(const n of spins)count[n]++;
+ // Ensemble of recent windows. Laplace smoothing prevents tiny samples
+ // from producing extreme scores. Scores are descriptive, not win probabilities.
+ const windows=[{size:10,weight:0.32},{size:20,weight:0.25},{size:50,weight:0.18},{size:100,weight:0.15},{size:spins.length,weight:0.10}];
+ const score=Array(37).fill(0);
+ for(const w of windows){
+  const sample=spins.slice(-Math.max(1,w.size));
+  if(!sample.length)continue;
+  const freq=Array(37).fill(0);
+  for(const n of sample)freq[n]++;
+  for(let n=0;n<=36;n++)score[n]+=w.weight*((freq[n]+1)/(sample.length+37))*100;
  }
- const best=Array.from({length:37},(_,n)=>n).sort((a,b)=>score[b]-score[a]||a-b)[0];
+ const lastSeen=Array(37).fill(-1);
+ for(let i=0;i<spins.length;i++)lastSeen[spins[i]]=i;
+ const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>
+  score[b]-score[a] || count[b]-count[a] || lastSeen[b]-lastSeen[a] || a-b
+ );
+ const best=ranked[0];
  analysis={score:score[best],count:count[best]};
  return [best];
 }
