@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۵ · پیشنهاد مرکزی با پوشش پنج خانه</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۶ · پیشنهاد یک عدد مستقل</div></header>
 <section class="card">
 <label for="number">عدد خارج‌شده از چرخ رولت (۰ تا ۳۶)</label>
 <input id="number" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۲" maxlength="2">
@@ -30,7 +30,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <section class="card" aria-live="polite">
 <strong>گزینه تحلیل برای چرخش بعدی</strong>
 <div id="picks" class="picks"><span class="hint">پس از ثبت اولین عدد نمایش داده می‌شود.</span></div>
-<div class="hint" id="explain">عدد پیشنهادی، عدد مرکزی است؛ پوشش شما شامل دو خانه سمت چپ و دو خانه سمت راست آن روی چرخ اروپایی است.</div>
+<div class="hint" id="explain">فقط یک عدد مستقل پیشنهاد می‌شود. پوشش اطراف آن، در صورت تمایل، با خود شماست.</div>
 <div class="stats">
 <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
 <div class="stat"><b id="hits">۰</b><span class="hint">موفقیت‌ها</span></div>
@@ -41,14 +41,12 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <strong>نتایج بررسی تحلیل‌های قبلی</strong>
 <div id="history" class="history hint">هنوز نتیجه‌ای برای بررسی وجود ندارد.</div>
 </section>
-<footer>روش تحلیل: امتیازدهی آماری به همسایه‌های اعداد ثبت‌شده روی چرخ اروپایی و نمایش یک عدد مرکزی. ارزیابی موفقیت زمانی ثبت می‌شود که عدد واقعی در فاصله حداکثر دو خانه از عدد پیشنهادی روی ترتیب فیزیکی چرخ باشد؛ یعنی پنج خانه پوشش داده‌شده. این روش آماری آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
+<footer>روش پیشنهاد: امتیازدهی به فراوانی خودِ هر عدد با وزن بیشتر برای نتایج جدیدتر؛ هیچ همسایگی یا ترتیب فیزیکی چرخ در انتخاب عدد دخالت ندارد. موفقیت آماری فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی دقیقاً بیرون بیاید. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
 </main>
 <script>
 'use strict';
 const KEY='roulette-analyzer-v5';
-const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-const pos=new Map(wheel.map((n,i)=>[n,i]));
-function covered(center,actual){const a=pos.get(center),b=pos.get(actual),d=Math.abs(a-b);return Math.min(d,37-d)<=2;}
+
 const $=id=>document.getElementById(id);
 let spins=[],pending=[],checks=[];
 function faDigits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
@@ -65,14 +63,11 @@ function load(){
 function calculate(){
  const score=Array(37).fill(0);
  for(let i=0;i<spins.length;i++){
-  const age=spins.length-1-i,recency=Math.pow(0.985,age),p=pos.get(spins[i]);
-  for(let d=-3;d<=3;d++){
-   const n=wheel[(p+d+37)%37],weight=d===0?0.2:(Math.abs(d)===1?1:Math.abs(d)===2?0.65:0.35);
-   score[n]+=recency*weight;
-  }
+  const age=spins.length-1-i;
+  const recency=Math.pow(0.985,age);
+  score[spins[i]]+=recency;
  }
- const latest=spins[spins.length-1];
- return Array.from({length:37},(_,n)=>n).filter(n=>n!==latest).sort((a,b)=>score[b]-score[a]||a-b).slice(0,1);
+ return Array.from({length:37},(_,n)=>n).sort((a,b)=>score[b]-score[a]||a-b).slice(0,1);
 }
 function render(){
  $('total').textContent=spins.length.toLocaleString('fa-IR');
@@ -82,7 +77,7 @@ function render(){
  $('picks').innerHTML='';
  if(pending.length){pending.slice(0,1).forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
  else $('picks').textContent='پس از ثبت اولین عدد نمایش داده می‌شود.';
- $('explain').textContent=pending.length?'تحلیل تازه شماره '+spins.length+' انجام شد. عدد مرکزی: '+pending[0]+'؛ پوشش ارزیابی: دو خانه در هر طرف (۵ خانه روی چرخ).':'برای شروع یک عدد ثبت کن.';
+ $('explain').textContent=pending.length?'تحلیل تازه شماره '+spins.length+' انجام شد. عدد مرکزی: '+pending[0]+'؛ پوشش اطراف عدد با خود شماست.':'برای شروع یک عدد ثبت کن.';
  $('history').innerHTML='';
  if(!checks.length){$('history').textContent='هنوز نتیجه‌ای برای بررسی وجود ندارد.';return;}
  checks.slice().reverse().slice(0,30).forEach(x=>{
@@ -105,7 +100,7 @@ function submit(){
  try{
   const previous=pending.slice(0,1);
   if(spins.length&&previous.length){
-   const hit=previous.some(center=>covered(center,n));
+   const hit=previous.includes(n);
    checks.push({actual:n,picks:previous,hit});
   }
   spins.push(n);
