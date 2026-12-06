@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۸ · تحلیل ترکیبی بازه‌های ۱۰، ۲۰، ۵۰ و ۱۰۰ چرخش</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۹ · تحلیل تطبیقی ۱۰ چرخش آخر</div></header>
 <section class="card">
 <label for="number">عدد خارج‌شده از چرخ رولت (۰ تا ۳۶)</label>
 <input id="number" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۲" maxlength="2">
@@ -45,7 +45,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <strong>نتایج بررسی تحلیل‌های قبلی</strong>
 <div id="history" class="history hint">هنوز نتیجه‌ای برای بررسی وجود ندارد.</div>
 </section>
-<footer>روش پیشنهاد: ترکیب آماری بازه‌های ۱۰، ۲۰، ۵۰ و ۱۰۰ چرخش و کل تاریخچه با هموارسازی؛ هیچ همسایگی یا ترتیب فیزیکی چرخ در انتخاب عدد دخالت ندارد. تطابق دقیق فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی بیرون بیاید؛ برد شرط‌بندی با پوشش شخصی شما جداگانه محاسبه نمی‌شود. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
+<footer>روش پیشنهاد: فقط ۱۰ نتیجه آخر با وزن بیشتر برای نتایج جدیدتر، مقایسه ۵ نتیجه اخیر با ۵ نتیجه قبلی، و سنجش تغییر توزیع بازه‌ها و زوج‌وفرد؛ این امتیازها احتمال برد نیستند و همسایگی چرخ دخالت ندارد. تطابق دقیق فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی بیرون بیاید؛ برد شرط‌بندی با پوشش شخصی شما جداگانه محاسبه نمی‌شود. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
 </main>
 <script>
 'use strict';
@@ -65,83 +65,49 @@ function load(){
  }catch(e){spins=[];pending=[];checks=[];}
 }
 function calculate(){
- const count=Array(37).fill(0);
- for(const n of spins)count[n]++;
- // Ensemble of recent windows. Laplace smoothing prevents tiny samples
- // from producing extreme scores. Scores are descriptive, not win probabilities.
- const windows=[{size:10,weight:0.32},{size:20,weight:0.25},{size:50,weight:0.18},{size:100,weight:0.15},{size:spins.length,weight:0.10}];
- const score=Array(37).fill(0);
- for(const w of windows){
-  const sample=spins.slice(-Math.max(1,w.size));
-  if(!sample.length)continue;
-  const freq=Array(37).fill(0);
-  for(const n of sample)freq[n]++;
-  for(let n=0;n<=36;n++)score[n]+=w.weight*((freq[n]+1)/(sample.length+37))*100;
+ // Analyze only the latest ten outcomes. All scores are heuristic indicators,
+ // not probabilities: fair roulette spins remain independent.
+ const sample=spins.slice(-10);
+ const older=sample.slice(0,5), recent=sample.slice(-5);
+ const count=Array(37).fill(0), weighted=Array(37).fill(0);
+ const lastGap=Array(37).fill(99);
+ sample.forEach((n,i)=>{
+  count[n]++;
+  weighted[n]+=(i+1); // newer observations receive more weight
+  lastGap[n]=sample.length-1-i;
+ });
+ const maxWeighted=Math.max(1,...weighted);
+ const maxCount=Math.max(1,...count);
+ // Detect a descriptive shift between the first and second halves of the window.
+ // Four number bands and parity are used only to measure distribution change.
+ const band=n=>n===0?0:Math.min(3,Math.ceil(n/12));
+ function distribution(arr,kind){
+  const bins=kind==='band'?4:2, out=Array(bins).fill(0);
+  arr.forEach(n=>{const k=kind==='band'?band(n):(n%2);out[k]++;});
+  return out.map(v=>v/Math.max(1,arr.length));
  }
- const lastSeen=Array(37).fill(-1);
- for(let i=0;i<spins.length;i++)lastSeen[spins[i]]=i;
+ function distance(a,b){return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/2;}
+ const bandShift=distance(distribution(older,'band'),distribution(recent,'band'));
+ const parityShift=distance(distribution(older,'parity'),distribution(recent,'parity'));
+ const shift=Math.min(1,(bandShift+parityShift)/2);
+ // When the two halves differ more, give the newest-half trend slightly more weight.
+ const trendWeight=0.22+0.12*shift;
+ const frequencyWeight=0.58-0.08*shift;
+ const recencyWeight=1-frequencyWeight-trendWeight;
+ const olderCount=Array(37).fill(0),recentCount=Array(37).fill(0);
+ older.forEach(n=>olderCount[n]++);
+ recent.forEach(n=>recentCount[n]++);
+ const score=Array(37).fill(0);
+ for(let n=0;n<=36;n++){
+  const freq=weighted[n]/maxWeighted;
+  const trend=(recentCount[n]-olderCount[n]+5)/10;
+  const recency=lastGap[n]===99?0:(sample.length-lastGap[n])/Math.max(1,sample.length);
+  score[n]=100*(frequencyWeight*freq+trendWeight*trend+recencyWeight*recency);
+ }
  const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>
-  score[b]-score[a] || count[b]-count[a] || lastSeen[b]-lastSeen[a] || a-b
+  score[b]-score[a] || count[b]-count[a] || lastGap[a]-lastGap[b] || a-b
  );
  const best=ranked[0];
- analysis={score:score[best],count:count[best]};
+ analysis={score:score[best],count:count[best],shift:shift,sampleSize:sample.length};
  return [best];
-}
-function render(){
- $('total').textContent=spins.length.toLocaleString('fa-IR');
- const hits=checks.filter(x=>x.hit).length;
- $('hits').textContent=hits.toLocaleString('fa-IR');
- $('rate').textContent=(checks.length?Math.round(hits/checks.length*100):0).toLocaleString('fa-IR')+'٪';
- $('score').textContent=Number(analysis.score||0).toFixed(2).replace('.', '٫').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
- $('count').textContent=Number(analysis.count||0).toLocaleString('fa-IR');
- $('picks').innerHTML='';
- if(pending.length){pending.slice(0,1).forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
- else $('picks').textContent='پس از ثبت اولین عدد نمایش داده می‌شود.';
- $('explain').textContent=pending.length?'تحلیل تازه شماره '+spins.length+' انجام شد. عدد پیشنهادی: '+pending[0]+'؛ پوشش اطراف عدد با خود شماست.':'برای شروع یک عدد ثبت کن.';
- $('history').innerHTML='';
- if(!checks.length){$('history').textContent='هنوز نتیجه‌ای برای بررسی وجود ندارد.';return;}
- checks.slice().reverse().slice(0,30).forEach(x=>{
-  const row=document.createElement('div');row.className='entry';
-  const a=document.createElement('span');a.textContent='عدد واقعی: '+x.actual.toLocaleString('fa-IR');
-  const b=document.createElement('span');b.className=x.hit?'good':'bad';b.textContent=x.hit?'✓ تطابق دقیق':'✕ عدم تطابق';
-  const c=document.createElement('span');c.textContent='پیشنهاد: '+x.picks.join('، ');
-  row.append(a,c,b);$('history').appendChild(row);
- });
-}
-let submitting=false;
-function submit(){
- if(submitting)return;
- const field=$('number');
- const raw=faDigits(field.value).trim();
- if(!/^\d{1,2}$/.test(raw)){say('لطفاً فقط یک عدد از ۰ تا ۳۶ وارد کن.',true);return;}
- const n=Number(raw);if(n>36){say('عدد باید بین ۰ تا ۳۶ باشد.',true);return;}
- submitting=true;
- $('submit').disabled=true;
- try{
-  const previous=pending.slice(0,1);
-  if(spins.length&&previous.length){
-   const hit=previous.includes(n);
-   checks.push({actual:n,picks:previous,hit});
-  }
-  spins.push(n);
-  field.value='';
-  const next=calculate();
-  if(!Array.isArray(next)||next.length!==1||!Number.isInteger(next[0])){
-   throw new Error('تحلیلگر نتوانست پیشنهاد معتبر بسازد.');
-  }
-  pending=next;
-  save();
-  render();
-  say('عدد '+n+' ثبت شد؛ تحلیل تازه شماره '+spins.length+' انجام شد. پیشنهاد فعلی: '+pending[0]+'.');
- }catch(error){
-  say('خطا هنگام تحلیل: '+(error&&error.message?error.message:'خطای نامشخص')+'؛ لطفاً از صفحه عکس بفرست.',true);
- }finally{
-  submitting=false;
-  $('submit').disabled=false;
- }
-}
-$('submit').addEventListener('click',submit);
-$('number').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
-load();render();if(spins.length)say('سابقه قبلی بازیابی شد؛ عدد بعدی را وارد کن.');
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+}>
