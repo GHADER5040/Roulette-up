@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۶ · پیشنهاد یک عدد مستقل</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۳۷ · امتیاز و فراوانی پیشنهاد</div></header>
 <section class="card">
 <label for="number">عدد خارج‌شده از چرخ رولت (۰ تا ۳۶)</label>
 <input id="number" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۲" maxlength="2">
@@ -31,6 +31,10 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 <strong>گزینه تحلیل برای چرخش بعدی</strong>
 <div id="picks" class="picks"><span class="hint">پس از ثبت اولین عدد نمایش داده می‌شود.</span></div>
 <div class="hint" id="explain">فقط یک عدد مستقل پیشنهاد می‌شود. پوشش اطراف آن، در صورت تمایل، با خود شماست.</div>
+<div class="stats" style="grid-template-columns:1fr 1fr">
+<div class="stat"><b id="score">۰</b><span class="hint">امتیاز وزنی</span></div>
+<div class="stat"><b id="count">۰</b><span class="hint">تعداد تکرار عدد پیشنهادی</span></div>
+</div>
 <div class="stats">
 <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
 <div class="stat"><b id="hits">۰</b><span class="hint">تطابق دقیق</span></div>
@@ -48,36 +52,41 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 const KEY='roulette-analyzer-v5';
 
 const $=id=>document.getElementById(id);
-let spins=[],pending=[],checks=[];
+let spins=[],pending=[],checks=[],analysis={score:0,count:0};
 function faDigits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
 function say(s,bad=false){$('status').textContent=s;$('status').className=bad?'status error':'status';}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,pending,checks}));}catch(e){say('ذخیره در حافظه گوشی انجام نشد؛ فضای مرورگر را بررسی کن.',true);}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,pending,checks,analysis}));}catch(e){say('ذخیره در حافظه گوشی انجام نشد؛ فضای مرورگر را بررسی کن.',true);}}
 function load(){
  try{
   let d=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);pending=Array.isArray(d.pending)?d.pending.filter(n=>Number.isInteger(n)&&n>=0&&n<=36).slice(0,1):[];checks=Array.isArray(d.checks)?d.checks:[];return;}
+  if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);pending=Array.isArray(d.pending)?d.pending.filter(n=>Number.isInteger(n)&&n>=0&&n<=36).slice(0,1):[];checks=Array.isArray(d.checks)?d.checks:[];analysis=d.analysis&&typeof d.analysis==='object'?d.analysis:{score:0,count:0};return;}
   const old=JSON.parse(localStorage.getItem('roulette-app-history-v3')||localStorage.getItem('roulette-app-history-v2')||'[]');
   if(Array.isArray(old))spins=old.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);
  }catch(e){spins=[];pending=[];checks=[];}
 }
 function calculate(){
- const score=Array(37).fill(0);
+ const score=Array(37).fill(0),count=Array(37).fill(0);
  for(let i=0;i<spins.length;i++){
   const age=spins.length-1-i;
   const recency=Math.pow(0.985,age);
   score[spins[i]]+=recency;
+  count[spins[i]]++;
  }
- return Array.from({length:37},(_,n)=>n).sort((a,b)=>score[b]-score[a]||a-b).slice(0,1);
+ const best=Array.from({length:37},(_,n)=>n).sort((a,b)=>score[b]-score[a]||a-b)[0];
+ analysis={score:score[best],count:count[best]};
+ return [best];
 }
 function render(){
  $('total').textContent=spins.length.toLocaleString('fa-IR');
  const hits=checks.filter(x=>x.hit).length;
  $('hits').textContent=hits.toLocaleString('fa-IR');
  $('rate').textContent=(checks.length?Math.round(hits/checks.length*100):0).toLocaleString('fa-IR')+'٪';
+ $('score').textContent=Number(analysis.score||0).toFixed(2).replace('.', '٫').replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+ $('count').textContent=Number(analysis.count||0).toLocaleString('fa-IR');
  $('picks').innerHTML='';
  if(pending.length){pending.slice(0,1).forEach(n=>{const el=document.createElement('span');el.className='pick';el.textContent=n.toLocaleString('fa-IR');$('picks').appendChild(el);});}
  else $('picks').textContent='پس از ثبت اولین عدد نمایش داده می‌شود.';
- $('explain').textContent=pending.length?'تحلیل تازه شماره '+spins.length+' انجام شد. عدد مرکزی: '+pending[0]+'؛ پوشش اطراف عدد با خود شماست.':'برای شروع یک عدد ثبت کن.';
+ $('explain').textContent=pending.length?'تحلیل تازه شماره '+spins.length+' انجام شد. عدد پیشنهادی: '+pending[0]+'؛ پوشش اطراف عدد با خود شماست.':'برای شروع یک عدد ثبت کن.';
  $('history').innerHTML='';
  if(!checks.length){$('history').textContent='هنوز نتیجه‌ای برای بررسی وجود ندارد.';return;}
  checks.slice().reverse().slice(0,30).forEach(x=>{
