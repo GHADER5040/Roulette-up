@@ -20,12 +20,13 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۱ · تحلیل تطبیقی ۱۰ چرخش آخر</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۲ · نمایش عدد ثبت‌شده و تحلیل تطبیقی</div></header>
 <section class="card">
 <div class="entry-grid">
  <div class="entry-box">
   <label for="number">۱. عددی که از رولت آمده</label>
   <input id="number" inputmode="numeric" autocomplete="off" placeholder="۰ تا ۳۶" maxlength="2">
+  <div class="hint" style="text-align:center;margin-top:8px">آخرین عدد ثبت‌شده: <strong id="lastEntered">—</strong></div>
  </div>
  <div class="entry-box">
   <label>۲. تحلیل فوری برای چرخش بعد</label>
@@ -33,7 +34,8 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
   <div class="hint" id="liveHint" style="text-align:center">پس از ثبت عدد</div>
  </div>
 </div>
-<button class="primary" id="submit">ثبت عدد و تحلیل فوری</button>\n<button class="secondary" id="undo" type="button" disabled>حذف آخرین ثبت اشتباهی</button>
+<button class="primary" id="submit">ثبت عدد و تحلیل فوری</button>
+<button class="secondary" id="undo" type="button" disabled>حذف آخرین ثبت اشتباهی</button>
 <div id="status" class="status" aria-live="polite">عدد را وارد کن؛ نتیجه تحلیل در کادر سمت راست نمایش داده می‌شود.</div>
 </section>
 <section class="card" aria-live="polite">
@@ -109,6 +111,7 @@ function calculate(){
 }
 function render(){
  const best=calculate();
+ $('lastEntered').textContent=spins.length?toFa(spins[spins.length-1]):'—';
  $('liveResult').textContent=best===null?'—':toFa(best);
  $('liveHint').textContent=best===null?'پس از ثبت عدد':'بر پایه '+toFa(Math.min(10,spins.length))+' نتیجه آخر';
  $('score').textContent=toFa(Math.round(analysis.score||0));
@@ -126,7 +129,17 @@ function render(){
   line.append(a,b);history.append(line);
  });
 }
-function undoLast(){\n if(!spins.length)return;\n if(!window.confirm('آخرین عدد ثبت‌شده حذف شود؟'))return;\n spins.pop();\n if(checks.length)checks.pop();\n const previous=calculate();\n pending=previous===null?[]:[previous];\n save();render();\n say('آخرین ثبت حذف شد؛ تحلیل دوباره محاسبه شد.');\n}\nfunction submitNumber(){
+function undoLast(){
+ if(!spins.length)return;
+ if(!window.confirm('آخرین عدد ثبت‌شده حذف شود؟'))return;
+ spins.pop();
+ if(checks.length)checks.pop();
+ const previous=calculate();
+ pending=previous===null?[]:[previous];
+ save();render();
+ say('آخرین ثبت حذف شد؛ تحلیل دوباره محاسبه شد.');
+}
+function submitNumber(){
  if(busy)return;
  const raw=faDigits($('number').value.trim());
  if(!/^(0|[1-9]\d?)$/.test(raw)||Number(raw)>36){say('فقط یک عدد از ۰ تا ۳۶ وارد کن.',true);$('number').focus();return;}
@@ -143,7 +156,8 @@ function undoLast(){\n if(!spins.length)return;\n if(!window.confirm('آخرین
 }
 load();render();
 if(spins.length)say('تاریخچه قبلی حفظ شد؛ عدد بعدی را وارد کن.');
-$('submit').addEventListener('click',submitNumber);\n$('undo').addEventListener('click',undoLast);
+$('submit').addEventListener('click',submitNumber);
+$('undo').addEventListener('click',undoLast);
 $('number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitNumber();}});
 </script>
 </body></html>
