@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۴ · اصلاح فرمول پیشنهاد</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۵ · محاسبه مجدد با وزن تازگی</div></header>
 <section class="card">
 <div class="entry-grid">
  <div class="entry-box">
@@ -82,29 +82,30 @@ function calculate(){
  const sample=spins.slice(-10);
  if(!sample.length){analysis={score:0,count:0,sampleSize:0};return null;}
  const older=sample.slice(0,5),recent=sample.slice(-5);
- const count=Array(37).fill(0),weighted=Array(37).fill(0),lastGap=Array(37).fill(99);
- sample.forEach((n,i)=>{count[n]++;weighted[n]+=i+1;lastGap[n]=sample.length-1-i;});
- const maxWeighted=Math.max(1,...weighted);
- const band=n=>n===0?0:Math.min(3,Math.ceil(n/12));
- function distribution(arr,kind){
-  const out=Array(kind==='band'?4:2).fill(0);
-  arr.forEach(n=>{out[kind==='band'?band(n):n%2]++;});
-  return out.map(v=>v/Math.max(1,arr.length));
- }
- function distance(a,b){return a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/2;}
- const shift=Math.min(1,(distance(distribution(older,'band'),distribution(recent,'band'))+distance(distribution(older,'parity'),distribution(recent,'parity')))/2);
- const trendWeight=0.30+0.10*shift,frequencyWeight=1-trendWeight;
+ const weighted=Array(37).fill(0),count=Array(37).fill(0),lastGap=Array(37).fill(99);
+ let totalWeight=0;
+ sample.forEach((n,i)=>{
+  const weight=i+1;
+  count[n]++;
+  weighted[n]+=weight;
+  totalWeight+=weight;
+  lastGap[n]=sample.length-1-i;
+ });
  const oldCount=Array(37).fill(0),newCount=Array(37).fill(0);
- older.forEach(n=>oldCount[n]++);recent.forEach(n=>newCount[n]++);
+ older.forEach(n=>oldCount[n]++);
+ recent.forEach(n=>newCount[n]++);
  const scores=Array(37).fill(0);
  for(let n=0;n<37;n++){
-  const frequency=count[n]/Math.max(1,sample.length);
-  const trend=(newCount[n]-oldCount[n]+5)/10;
-  scores[n]=100*(frequencyWeight*frequency+trendWeight*trend);
+  const weightedFrequency=weighted[n]/Math.max(1,totalWeight);
+  const recentFrequency=newCount[n]/Math.max(1,recent.length);
+  const trendSignal=(newCount[n]-oldCount[n]+5)/10;
+  scores[n]=100*(0.50*weightedFrequency+0.30*recentFrequency+0.20*trendSignal);
  }
- const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>scores[b]-scores[a]||count[b]-count[a]||a-b);
+ const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>
+  scores[b]-scores[a]||weighted[b]-weighted[a]||count[b]-count[a]||lastGap[a]-lastGap[b]||a-b
+ );
  const best=ranked[0];
- analysis={score:scores[best],count:count[best],shift,sampleSize:sample.length};
+ analysis={score:scores[best],count:count[best],sampleSize:sample.length};
  return best;
 }
 function render(){
