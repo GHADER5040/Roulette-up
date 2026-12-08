@@ -81,7 +81,7 @@ function load(){
 function calculate(){
  // آخرین عدد فقط نتیجه تازه‌وارد است؛ برای جلوگیری از کپی شدن آن،
  // پیشنهاد چرخش بعد از ۱۰ نتیجه پیش از آن محاسبه می‌شود.
- const sample=spins.slice(-11,-1);
+ const sample=spins.slice(-10);
  if(!sample.length){analysis={score:0,count:0,sampleSize:0};return null;}
  const older=sample.slice(0,5),recent=sample.slice(-5);
  const weighted=Array(37).fill(0),count=Array(37).fill(0),lastGap=Array(37).fill(99);
