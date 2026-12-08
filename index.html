@@ -48,7 +48,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
  <strong>بررسی پیشنهادهای قبلی</strong>
  <div id="history" class="history hint">پس از ثبت ۱۰ عدد، نتایج اینجا نمایش داده می‌شود.</div>
 </section>
-<footer>روش محاسبه: فراوانی وزنی در ۱۰ چرخش آخر و مقایسه نیمه جدید با نیمه قبلی؛ پیشنهاد بلافاصله قبلی برای جلوگیری از تکرار متوالی کنار گذاشته می‌شود؛ در حالت مساوی از ترتیب ثابت چرخ اروپایی برای شکستن تساوی استفاده می‌شود. عدد ورودیِ آخر به‌عنوان پیشنهاد همان لحظه انتخاب نمی‌شود. این ابزار فقط یک امتیاز آماری آزمایشی می‌سازد؛ در رولت منصفانه هر چرخش مستقل است و هیچ روشی نتیجه بعدی را پیش‌بینی یا برد را تضمین نمی‌کند.</footer>
+<footer>روش انتخاب: پیشنهاد از میان اعدادی انتخاب می‌شود که در ۱۰ چرخش اخیر دیده نشده‌اند؛ میانگین وزنی همان ۱۰ عدد برای مرتب‌کردن گزینه‌های باقی‌مانده استفاده می‌شود. این قاعده فقط آزمایشی است و پیش‌بینی واقعی نتیجه رولت نیست. این ابزار فقط یک امتیاز آماری آزمایشی می‌سازد؛ در رولت منصفانه هر چرخش مستقل است و هیچ روشی نتیجه بعدی را پیش‌بینی یا برد را تضمین نمی‌کند.</footer>
 </main>
 <script>
 'use strict';
@@ -66,12 +66,13 @@ function analyze(){
  if(sample.length<10)return null;
  const freq=Array(37).fill(0),recent=Array(37).fill(0),older=Array(37).fill(0),weighted=Array(37).fill(0);
  sample.forEach((n,i)=>{freq[n]++;weighted[n]+=i+1;(i<5?older:recent)[n]++;});
- const last=sample[sample.length-1];
- // پیشنهاد قبلی را کنار می‌گذاریم تا خروجیِ دو مرحله پشت سر هم تکرار نشود.
+ // هیچ‌یک از ۱۰ نتیجه اخیر رولت نباید دوباره به‌عنوان پیشنهاد نمایش داده شود.
+ const usedNumbers=new Set(sample);
  const previousPrediction=checks.length?checks[checks.length-1].predicted:null;
- const candidates=wheel.filter(n=>n!==last && n!==previousPrediction);
- const score=n=>0.55*(weighted[n]/55)+0.25*(recent[n]/5)+0.20*((recent[n]-older[n]+5)/10);
- candidates.sort((a,b)=>score(b)-score(a)||weighted[b]-weighted[a]||freq[b]-freq[a]||wheel.indexOf(a)-wheel.indexOf(b));
+ const candidates=wheel.filter(n=>!usedNumbers.has(n)&&n!==previousPrediction);
+ // امتیازدهی به گزینه‌های دیده‌نشده بر اساس میانگین وزنی ۱۰ نتیجه اخیر؛ این صرفاً یک قاعده آماری آزمایشی است.
+ const weightedMean=sample.reduce((sum,n,i)=>sum+n*(i+1),0)/55;
+ candidates.sort((a,b)=>Math.abs(a-weightedMean)-Math.abs(b-weightedMean)||wheel.indexOf(a)-wheel.indexOf(b));
  return candidates[0];
 }
 function render(){
