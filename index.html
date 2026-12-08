@@ -20,7 +20,7 @@ button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;
 footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
 </style></head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۶ · تحلیل بدون کپی عدد ورودی</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۸ · خروجی متفاوت از عدد ورودی</div></header>
 <section class="card">
 <div class="entry-grid">
  <div class="entry-box">
@@ -103,7 +103,9 @@ function calculate(){
   const trendSignal=(newCount[n]-oldCount[n]+5)/10;
   scores[n]=100*(0.50*weightedFrequency+0.30*recentFrequency+0.20*trendSignal);
  }
- const ranked=Array.from({length:37},(_,n)=>n).sort((a,b)=>
+ // عددی که همین لحظه وارد شده، هرگز نمی‌تواند خروجی تحلیل باشد.
+ const latest=spins[spins.length-1];
+ const ranked=Array.from({length:37},(_,n)=>n).filter(n=>n!==latest).sort((a,b)=>
   scores[b]-scores[a]||weighted[b]-weighted[a]||count[b]-count[a]||lastGap[a]-lastGap[b]||a-b
  );
  const best=ranked[0];
