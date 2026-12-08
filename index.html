@@ -4,162 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<link rel="manifest" href="./manifest.webmanifest">
-<title>تحلیلگر رولت</title>
+<title>تحلیلگر رولت اروپایی</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--card:#172338;--line:#30415a;--muted:#a9b8cc;--green:#42d6ad;--red:#ff8e8e}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#0b1220,#14243a);color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
-main{max-width:560px;margin:auto;padding:22px 15px}.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.entry-box{min-width:0;background:#0c1728;border:1px solid #40536e;border-radius:12px;padding:12px}.entry-box label{font-size:13px;min-height:38px}.entry-box input{padding:13px 5px;font-size:24px}.analysis-value{min-height:55px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:var(--green);overflow-wrap:anywhere}.head{text-align:center;margin:15px 0 22px}.logo{font-size:32px}h1{font-size:24px;margin:8px 0}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.9}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:13px 0}
-label{display:block;font-size:15px;font-weight:bold;margin-bottom:9px}input{width:100%;background:#0c1728;border:1px solid #40536e;border-radius:12px;padding:15px;color:white;font-size:25px;text-align:center;outline:none}
-button{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#08271f;width:100%;margin-top:11px}.secondary{background:#263850;color:#f5f7fb;border:1px solid #536984;width:100%;margin-top:9px}.secondary:disabled{opacity:.4;cursor:not-allowed}
-.status{min-height:25px;text-align:center;font-size:13px;color:#a9e8d5;margin-top:10px}.error{color:#ffb1a9}
-.picks{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:14px 0}.pick{min-width:48px;padding:12px 9px;border-radius:12px;background:#0c1728;border:1px solid #40536e;text-align:center;font-size:22px;font-weight:bold}.pick.hit{background:#07533f;border:2px solid var(--green);color:#aaffdf}.pick.miss{opacity:.72}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:#0c1728;border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:20px;margin-bottom:3px}
-.history{max-height:260px;overflow:auto}.entry{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid #30415a;font-size:13px}.good{color:var(--green);font-weight:bold}.bad{color:var(--red)}
-footer{font-size:11px;color:var(--muted);line-height:1.9;margin:18px 3px}
-</style></head>
+main{max-width:600px;margin:auto;padding:18px 14px}.head{text-align:center;margin:12px 0 20px}.logo{font-size:30px}h1{font-size:23px;margin:7px 0}.muted,.hint{color:var(--muted);font-size:13px;line-height:1.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.entry-box{min-width:0;background:#0c1728;border:1px solid #40536e;border-radius:12px;padding:11px}.entry-box label{font-size:13px;min-height:40px}
+input{width:100%;background:#0c1728;border:1px solid #40536e;border-radius:10px;padding:13px 5px;color:white;font-size:25px;text-align:center;outline:none}
+.analysis-value{min-height:53px;display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:bold;color:var(--green)}
+button{border:0;border-radius:11px;padding:13px;font-size:14px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#08271f;width:100%;margin-top:10px}.secondary{background:#263850;color:#f5f7fb;border:1px solid #536984;flex:1}.danger{background:#492b38;color:#ffdce3;border:1px solid #805064;flex:1}.secondary:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:8px;margin-top:8px}
+.status{min-height:24px;text-align:center;font-size:13px;color:#a9e8d5;margin-top:10px}.error{color:#ffb1a9}
+.result{margin-top:12px;text-align:center;background:#0c1728;border:1px solid #40536e;border-radius:14px;padding:14px}.result .number{font-size:44px;color:var(--green);font-weight:bold;margin:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:#0c1728;border-radius:10px;padding:10px;text-align:center}.stat b{display:block;font-size:19px;margin-bottom:4px}
+.history{max-height:240px;overflow:auto}.entry{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid #30415a;font-size:13px}.good{color:var(--green);font-weight:bold}.bad{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{background:#0c1728;border:1px solid #40536e;border-radius:8px;padding:7px 10px;font-size:14px}
+footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
+@media(max-width:360px){main{padding:12px 9px}.card{padding:12px}.entry-box{padding:8px}.entry-box label{font-size:12px}}
+</style>
+</head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت</h1><div class="muted">نسخه ۴۸ · خروجی متفاوت از عدد ورودی</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت اروپایی</h1><div class="muted">ثبت چرخش‌ها و محاسبه دوباره پس از هر عدد</div></header>
 <section class="card">
-<div class="entry-grid">
- <div class="entry-box">
-  <label for="number">۱. عددی که از رولت آمده</label>
-  <input id="number" inputmode="numeric" autocomplete="off" placeholder="۰ تا ۳۶" maxlength="2">
+ <div class="entry-grid">
+  <div class="entry-box"><label for="number">۱. عددی که از رولت آمده</label><input id="number" inputmode="numeric" autocomplete="off" placeholder="۰ تا ۳۶" maxlength="2"></div>
+  <div class="entry-box"><label>۲. عدد تحلیل برای چرخش بعد</label><div id="liveResult" class="analysis-value" aria-live="polite">—</div><div class="hint" id="liveHint" style="text-align:center">پس از ثبت ۱۰ عدد</div></div>
  </div>
- <div class="entry-box">
-  <label>۲. تحلیل فوری برای چرخش بعد</label>
-  <div id="liveResult" class="analysis-value" aria-live="polite">—</div>
-  <div class="hint" id="liveHint" style="text-align:center">پس از ثبت عدد</div>
- </div>
-</div>
-<button class="primary" id="submit">ثبت عدد و تحلیل فوری</button>
-<button class="secondary" id="undo" type="button" disabled>حذف آخرین ثبت اشتباهی</button>
-<div id="status" class="status" aria-live="polite">عدد را وارد کن؛ نتیجه تحلیل در کادر سمت راست نمایش داده می‌شود.</div>
-</section>
-<section class="card" aria-live="polite">
-<strong>گزینه تحلیل برای چرخش بعدی</strong>
-<div id="picks" class="picks"><span class="hint">پس از ثبت اولین عدد نمایش داده می‌شود.</span></div>
-<div class="hint" id="explain">فقط یک عدد مستقل پیشنهاد می‌شود. پوشش اطراف آن، در صورت تمایل، با خود شماست.</div>
-<div class="stats" style="grid-template-columns:1fr 1fr">
-<div class="stat"><b id="score">۰</b><span class="hint">امتیاز وزنی</span></div>
-<div class="stat"><b id="count">۰</b><span class="hint">تعداد تکرار عدد پیشنهادی</span></div>
-</div>
-<div class="stats">
-<div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
-<div class="stat"><b id="hits">۰</b><span class="hint">تطابق دقیق</span></div>
-<div class="stat"><b id="rate">۰٪</b><span class="hint">درصد تطابق</span></div>
-</div>
+ <button class="primary" id="submit">ثبت عدد و تحلیل فوری</button>
+ <div class="actions"><button class="secondary" id="undo" disabled>حذف آخرین عدد</button><button class="danger" id="clear">پاک‌کردن همه اعداد</button></div>
+ <div id="status" class="status" aria-live="polite">۱۰ عدد اول را وارد کن؛ بعد از آن با هر ثبت، تحلیل تازه می‌شود.</div>
 </section>
 <section class="card">
-<strong>نتایج بررسی تحلیل‌های قبلی</strong>
-<div id="history" class="history hint">هنوز نتیجه‌ای برای بررسی وجود ندارد.</div>
+ <strong>تاریخچه اعداد ثبت‌شده</strong>
+ <div class="hint">تعداد کل نامحدود است؛ محاسبه فقط از ۱۰ عدد آخر استفاده می‌کند.</div>
+ <div id="historyNumbers" class="chips"></div>
+ <div class="stats">
+  <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
+  <div class="stat"><b id="hits">۰</b><span class="hint">تطابق دقیق</span></div>
+  <div class="stat"><b id="rate">۰٪</b><span class="hint">درصد تطابق</span></div>
+ </div>
 </section>
-<footer>روش پیشنهاد: فقط ۱۰ نتیجه آخر با وزن بیشتر برای نتایج جدیدتر، مقایسه ۵ نتیجه اخیر با ۵ نتیجه قبلی، و سنجش تغییر توزیع بازه‌ها و زوج‌وفرد؛ این امتیازها احتمال برد نیستند و همسایگی چرخ دخالت ندارد. تطابق دقیق فقط وقتی ثبت می‌شود که خودِ عدد پیشنهادی بیرون بیاید؛ برد شرط‌بندی با پوشش شخصی شما جداگانه محاسبه نمی‌شود. این روش آزمایشی است و برد را تضمین نمی‌کند؛ در رولت منصفانه هر چرخش مستقل است و نتایج قبلی شانس بعدی را تغییر نمی‌دهد.</footer>
+<section class="card">
+ <strong>بررسی پیشنهادهای قبلی</strong>
+ <div id="history" class="history hint">پس از ثبت ۱۰ عدد، نتایج اینجا نمایش داده می‌شود.</div>
+</section>
+<footer>روش محاسبه: فراوانی وزنی در ۱۰ چرخش آخر و مقایسه نیمه جدید با نیمه قبلی؛ در حالت مساوی از ترتیب ثابت چرخ اروپایی برای شکستن تساوی استفاده می‌شود. عدد ورودیِ آخر به‌عنوان پیشنهاد همان لحظه انتخاب نمی‌شود. این ابزار فقط یک امتیاز آماری آزمایشی می‌سازد؛ در رولت منصفانه هر چرخش مستقل است و هیچ روشی نتیجه بعدی را پیش‌بینی یا برد را تضمین نمی‌کند.</footer>
 </main>
 <script>
 'use strict';
-const KEY='roulette-analyzer-v5';
+const KEY='roulette-analyzer-fa-v6';
 const $=id=>document.getElementById(id);
-let spins=[],pending=[],checks=[],analysis={score:0,count:0};
-let busy=false;
+const wheel=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+let spins=[],checks=[];
 function faDigits(s){return String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
-function toFa(s){return String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);}
+function fa(s){return String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);}
 function say(s,bad=false){$('status').textContent=s;$('status').className=bad?'status error':'status';}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,pending,checks,analysis}));}catch(e){say('ذخیره‌سازی انجام نشد؛ حافظه مرورگر را بررسی کن.',true);}}
-function load(){
- try{
-  const d=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(d&&Array.isArray(d.spins)){
-   spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);
-   pending=Array.isArray(d.pending)?d.pending.filter(n=>Number.isInteger(n)&&n>=0&&n<=36).slice(0,1):[];
-   checks=Array.isArray(d.checks)?d.checks:[];
-   analysis=d.analysis&&typeof d.analysis==='object'?d.analysis:{score:0,count:0};
-  }
- }catch(e){spins=[];pending=[];checks=[];analysis={score:0,count:0};}
-}
-function calculate(){
- // آخرین عدد فقط نتیجه تازه‌وارد است؛ برای جلوگیری از کپی شدن آن،
- // پیشنهاد چرخش بعد از ۱۰ نتیجه پیش از آن محاسبه می‌شود.
+function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,checks}));}catch(e){say('ذخیره در مرورگر ممکن نشد.',true);}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);checks=Array.isArray(d.checks)?d.checks.filter(c=>c&&Number.isInteger(c.predicted)&&Number.isInteger(c.actual)):[];}}catch(e){spins=[];checks=[];}}
+function analyze(){
  const sample=spins.slice(-10);
- if(!sample.length){analysis={score:0,count:0,sampleSize:0};return null;}
- const older=sample.slice(0,5),recent=sample.slice(-5);
- const weighted=Array(37).fill(0),count=Array(37).fill(0),lastGap=Array(37).fill(99);
- let totalWeight=0;
- sample.forEach((n,i)=>{
-  const weight=i+1;
-  count[n]++;
-  weighted[n]+=weight;
-  totalWeight+=weight;
-  lastGap[n]=sample.length-1-i;
- });
- const oldCount=Array(37).fill(0),newCount=Array(37).fill(0);
- older.forEach(n=>oldCount[n]++);
- recent.forEach(n=>newCount[n]++);
- const scores=Array(37).fill(0);
- for(let n=0;n<37;n++){
-  const weightedFrequency=weighted[n]/Math.max(1,totalWeight);
-  const recentFrequency=newCount[n]/Math.max(1,recent.length);
-  const trendSignal=(newCount[n]-oldCount[n]+5)/10;
-  scores[n]=100*(0.50*weightedFrequency+0.30*recentFrequency+0.20*trendSignal);
- }
- // عددی که همین لحظه وارد شده، هرگز نمی‌تواند خروجی تحلیل باشد.
- const latest=spins[spins.length-1];
- const ranked=Array.from({length:37},(_,n)=>n).filter(n=>n!==latest).sort((a,b)=>
-  scores[b]-scores[a]||weighted[b]-weighted[a]||count[b]-count[a]||lastGap[a]-lastGap[b]||a-b
- );
- const best=ranked[0];
- analysis={score:scores[best],count:count[best],sampleSize:sample.length};
- return best;
+ if(sample.length<10)return null;
+ const freq=Array(37).fill(0),recent=Array(37).fill(0),older=Array(37).fill(0),weighted=Array(37).fill(0);
+ sample.forEach((n,i)=>{freq[n]++;weighted[n]+=i+1;(i<5?older:recent)[n]++;});
+ const last=sample[sample.length-1];
+ const candidates=wheel.filter(n=>n!==last);
+ const score=n=>0.55*(weighted[n]/55)+0.25*(recent[n]/5)+0.20*((recent[n]-older[n]+5)/10);
+ candidates.sort((a,b)=>score(b)-score(a)||weighted[b]-weighted[a]||freq[b]-freq[a]||wheel.indexOf(a)-wheel.indexOf(b));
+ return candidates[0];
 }
 function render(){
- const best=calculate();
- $('liveResult').textContent=best===null?'—':toFa(best);
- $('liveHint').textContent=best===null?'پس از ثبت عدد':'بر پایه '+toFa(Math.min(10,spins.length))+' نتیجه آخر';
- $('score').textContent=toFa(Math.round(analysis.score||0));
- $('count').textContent=toFa(analysis.count||0);
- $('total').textContent=toFa(spins.length);
- const hits=checks.filter(c=>c&&c.hit===true).length;
- $('hits').textContent=toFa(hits);
- $('rate').textContent=toFa(checks.length?Math.round(hits/checks.length*100):0)+'٪';
+ const prediction=analyze();
+ $('liveResult').textContent=prediction===null?'—':fa(prediction);
+ $('liveHint').textContent=prediction===null?'برای شروع ۱۰ عدد ثبت کن':'محاسبه بر پایه ۱۰ عدد آخر';
+ $('total').textContent=fa(spins.length);
+ const hits=checks.filter(c=>c.predicted===c.actual).length;
+ $('hits').textContent=fa(hits);
+ $('rate').textContent=fa(checks.length?Math.round(hits/checks.length*100):0)+'٪';
+ $('undo').disabled=spins.length===0;
+ const chips=$('historyNumbers');chips.textContent='';
+ spins.slice().reverse().slice(0,50).forEach((n,i)=>{const el=document.createElement('span');el.className='chip';el.textContent=fa(n);chips.append(el);});
  const history=$('history');history.textContent='';
- if(!checks.length)history.textContent='هنوز نتیجه‌ای برای بررسی وجود ندارد.';
- else checks.slice().reverse().slice(0,30).forEach(c=>{
-  const line=document.createElement('div');line.className='entry';
-  const a=document.createElement('span');a.textContent='پیشنهاد '+toFa(c.predicted)+' ← نتیجه '+toFa(c.actual);
-  const b=document.createElement('strong');b.className=c.hit?'good':'bad';b.textContent=c.hit?'تطابق دقیق':'عدم تطابق';
-  line.append(a,b);history.append(line);
- });
+ if(!checks.length){history.textContent='هنوز پیشنهاد قبلی برای ارزیابی وجود ندارد.';}
+ checks.slice().reverse().slice(0,30).forEach(c=>{const line=document.createElement('div');line.className='entry';const a=document.createElement('span');a.textContent='پیشنهاد '+fa(c.predicted)+' ← نتیجه '+fa(c.actual);const b=document.createElement('strong');b.className=c.predicted===c.actual?'good':'bad';b.textContent=c.predicted===c.actual?'تطابق دقیق':'عدم تطابق';line.append(a,b);history.append(line);});
+}
+function submitNumber(){
+ const raw=faDigits($('number').value.trim());
+ if(!/^(0|[1-9]\d?)$/.test(raw)||Number(raw)>36){say('فقط یک عدد صحیح از ۰ تا ۳۶ وارد کن.',true);$('number').focus();return;}
+ const actual=Number(raw),previous=analyze();
+ if(previous!==null)checks.push({predicted:previous,actual});
+ spins.push(actual);save();render();$('number').value='';$('number').focus();
+ if(spins.length<10)say('ثبت شد. '+fa(10-spins.length)+' عدد دیگر تا شروع تحلیل مانده است.');
+ else say('عدد ثبت شد و تحلیل ۱۰ چرخش آخر دوباره محاسبه شد.');
 }
 function undoLast(){
  if(!spins.length)return;
- if(!window.confirm('آخرین عدد ثبت‌شده حذف شود؟'))return;
  spins.pop();
  if(checks.length)checks.pop();
- const previous=calculate();
- pending=previous===null?[]:[previous];
- save();render();
- say('آخرین ثبت حذف شد؛ تحلیل دوباره محاسبه شد.');
+ save();render();say('آخرین عدد حذف شد و تحلیل دوباره محاسبه شد.');
 }
-function submitNumber(){
- if(busy)return;
- const raw=faDigits($('number').value.trim());
- if(!/^(0|[1-9]\d?)$/.test(raw)||Number(raw)>36){say('فقط یک عدد از ۰ تا ۳۶ وارد کن.',true);$('number').focus();return;}
- busy=true;$('submit').disabled=true;
- try{
-  const actual=Number(raw);
-  if(pending.length){const predicted=pending[0];checks.push({predicted,actual,hit:predicted===actual});pending=[];}
-  spins.push(actual);
-  const next=calculate();pending=next===null?[]:[next];
-  save();render();say('ثبت شد؛ تحلیل جدید در کادر سمت راست آماده است.');
-  $('number').value='';$('number').focus();
- }catch(e){say('در تحلیل خطایی رخ داد. دوباره تلاش کن.',true);}
- finally{busy=false;$('submit').disabled=false;}
+function clearAll(){
+ if(!spins.length){say('تاریخچه خالی است.');return;}
+ if(!confirm('همه اعداد و آمار ذخیره‌شده پاک شوند؟'))return;
+ spins=[];checks=[];save();render();say('همه اعداد پاک شدند.');
 }
 load();render();
-if(spins.length)say('تاریخچه قبلی حفظ شد؛ عدد بعدی را وارد کن.');
+if(spins.length)say('تاریخچه قبلی بازیابی شد؛ عدد بعدی را وارد کن.');
 $('submit').addEventListener('click',submitNumber);
 $('undo').addEventListener('click',undoLast);
+$('clear').addEventListener('click',clearAll);
 $('number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitNumber();}});
-</script>
-</body></html>
+</script></body></html>
