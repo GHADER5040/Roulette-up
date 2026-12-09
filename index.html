@@ -64,21 +64,41 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&
 function analyze(){
  const sample=spins.slice(-10);
  if(sample.length<10)return null;
- const freq=Array(37).fill(0),recent=Array(37).fill(0),older=Array(37).fill(0),weighted=Array(37).fill(0);
- sample.forEach((n,i)=>{freq[n]++;weighted[n]+=i+1;(i<5?older:recent)[n]++;});
- // هیچ‌یک از ۱۰ نتیجه اخیر رولت نباید دوباره به‌عنوان پیشنهاد نمایش داده شود.
- const usedNumbers=new Set(sample);
- const previousPrediction=checks.length?checks[checks.length-1].predicted:null;
- const candidates=wheel.filter(n=>!usedNumbers.has(n)&&n!==previousPrediction);
- // امتیازدهی به گزینه‌های دیده‌نشده بر اساس میانگین وزنی ۱۰ نتیجه اخیر؛ این صرفاً یک قاعده آماری آزمایشی است.
- const weightedMean=sample.reduce((sum,n,i)=>sum+n*(i+1),0)/55;
- candidates.sort((a,b)=>Math.abs(a-weightedMean)-Math.abs(b-weightedMean)||wheel.indexOf(a)-wheel.indexOf(b));
+ // هر ۳۷ خانه چرخ بررسی می‌شوند؛ پنج پیشنهاد اخیر فقط برای جلوگیری از گیرکردن روی یک عدد کنار گذاشته می‌شوند.
+ const recentPredictions=new Set(checks.slice(-5).map(c=>c.predicted));
+ const candidates=wheel.filter(n=>!recentPredictions.has(n));
+ if(!candidates.length)return null;
+ const counts=Array(37).fill(0);
+ sample.forEach(n=>counts[n]++);
+ // امتیاز نزدیکی روی ترتیب واقعی چرخ اروپایی؛ نتیجه‌های تازه‌تر وزن بیشتری دارند.
+ const wheelDistance=(a,b)=>{
+   const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
+   return Math.min(d,37-d);
+ };
+ const scores=Array(37).fill(0);
+ sample.forEach((hit,i)=>{
+   const weight=i+1;
+   for(let n=0;n<37;n++){
+     const d=wheelDistance(n,hit);
+     scores[n]+=weight/(1+d);
+   }
+ });
+ // جریمه ملایم برای تکرار نتیجه‌های اخیر؛ این فقط یک امتیاز آزمایشی است، نه احتمال برد.
+ for(let n=0;n<37;n++) scores[n]-=counts[n]*2.5;
+ // وابستگی به کل ۱۰ عدد برای شکستن تساوی‌ها و تازه‌سازی انتخاب بعد از ورود داده جدید.
+ const seed=sample.reduce((v,n,i)=>(v*31+(n+1)*(i+3))%1000003,7);
+ candidates.sort((a,b)=>{
+   const delta=scores[b]-scores[a];
+   if(Math.abs(delta)>1e-10)return delta;
+   const ta=(a*2654435761+seed)>>>0, tb=(b*2654435761+seed)>>>0;
+   return ta-tb;
+ });
  return candidates[0];
 }
 function render(){
  const prediction=analyze();
  $('liveResult').textContent=prediction===null?'—':fa(prediction);
- $('liveHint').textContent=prediction===null?'برای شروع ۱۰ عدد ثبت کن':'محاسبه بر پایه ۱۰ عدد آخر';
+ $('liveHint').textContent=prediction===null?'برای شروع ۱۰ عدد ثبت کن':'امتیازدهی از میان ۳۷ عدد؛ ۵ پیشنهاد اخیر تکرار نمی‌شود';
  $('total').textContent=fa(spins.length);
  const hits=checks.filter(c=>c.predicted===c.actual).length;
  $('hits').textContent=fa(hits);
