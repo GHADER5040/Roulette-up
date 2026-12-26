@@ -40,15 +40,15 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
  <div id="historyNumbers" class="chips"></div>
  <div class="stats">
   <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
-  <div class="stat"><b id="hits">۰</b><span class="hint">تطابق دقیق</span></div>
-  <div class="stat"><b id="rate">۰٪</b><span class="hint">درصد تطابق</span></div>
+  <div class="stat"><b id="hits">۰</b><span class="hint">موفقیت در ۵ خانه</span></div>
+  <div class="stat"><b id="rate">۰٪</b><span class="hint">درصد پوشش</span></div>
  </div>
 </section>
 <section class="card">
  <strong>بررسی پیشنهادهای قبلی</strong>
  <div id="history" class="history hint">پس از ثبت ۱۰ عدد، نتایج اینجا نمایش داده می‌شود.</div>
 </section>
-<footer>روش انتخاب: پیشنهاد از میان اعدادی انتخاب می‌شود که در ۱۰ چرخش اخیر دیده نشده‌اند؛ میانگین وزنی همان ۱۰ عدد برای مرتب‌کردن گزینه‌های باقی‌مانده استفاده می‌شود. این قاعده فقط آزمایشی است و پیش‌بینی واقعی نتیجه رولت نیست. این ابزار فقط یک امتیاز آماری آزمایشی می‌سازد؛ در رولت منصفانه هر چرخش مستقل است و هیچ روشی نتیجه بعدی را پیش‌بینی یا برد را تضمین نمی‌کند.</footer>
+<footer>روش انتخاب: امتیازدهی آزمایشی با وزن بیشتر برای چرخش‌های تازه‌تر و فاصله روی چرخ اروپایی، بر پایه ۱۰ عدد آخر. هیچ عددی صرفاً به‌خاطر پیشنهادهای قبلی حذف نمی‌شود. آمار موفقیت، افتادن نتیجه در محدوده پنج خانه (دو همسایه هر طرف و عدد مرکزی) را می‌سنجد. این ابزار فقط یک امتیاز آماری آزمایشی می‌سازد؛ در رولت منصفانه هر چرخش مستقل است و هیچ روشی نتیجه بعدی را پیش‌بینی یا برد را تضمین نمی‌کند.</footer>
 </main>
 <script>
 'use strict';
@@ -65,9 +65,8 @@ function analyze(){
  const sample=spins.slice(-10);
  if(sample.length<10)return null;
  // هر ۳۷ خانه چرخ بررسی می‌شوند؛ پنج پیشنهاد اخیر فقط برای جلوگیری از گیرکردن روی یک عدد کنار گذاشته می‌شوند.
- const recentPredictions=new Set(checks.slice(-5).map(c=>c.predicted));
- const candidates=wheel.filter(n=>!recentPredictions.has(n));
- if(!candidates.length)return null;
+ // همه ۳۷ عدد در رقابت می‌مانند؛ تکرار یا حذف پیشنهاد قبلی به‌تنهایی نشانه دقت نیست.
+ const candidates=wheel.slice();
  const counts=Array(37).fill(0);
  sample.forEach(n=>counts[n]++);
  // امتیاز نزدیکی روی ترتیب واقعی چرخ اروپایی؛ نتیجه‌های تازه‌تر وزن بیشتری دارند.
@@ -95,12 +94,17 @@ function analyze(){
  });
  return candidates[0];
 }
+function pocketDistance(a,b){
+ const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
+ return Math.min(d,37-d);
+}
+function isCovered(c){return pocketDistance(c.predicted,c.actual)<=2;}
 function render(){
  const prediction=analyze();
  $('liveResult').textContent=prediction===null?'—':fa(prediction);
- $('liveHint').textContent=prediction===null?'برای شروع ۱۰ عدد ثبت کن':'امتیازدهی از میان ۳۷ عدد؛ ۵ پیشنهاد اخیر تکرار نمی‌شود';
+ $('liveHint').textContent=prediction===null?'برای شروع ۱۰ عدد ثبت کن':'یک عدد مرکزی؛ معیار ارزیابی، پنج خانه روی چرخ است';
  $('total').textContent=fa(spins.length);
- const hits=checks.filter(c=>c.predicted===c.actual).length;
+ const hits=checks.filter(isCovered).length;
  $('hits').textContent=fa(hits);
  $('rate').textContent=fa(checks.length?Math.round(hits/checks.length*100):0)+'٪';
  $('undo').disabled=spins.length===0;
@@ -108,7 +112,7 @@ function render(){
  spins.slice().reverse().slice(0,50).forEach((n,i)=>{const el=document.createElement('span');el.className='chip';el.textContent=fa(n);chips.append(el);});
  const history=$('history');history.textContent='';
  if(!checks.length){history.textContent='هنوز پیشنهاد قبلی برای ارزیابی وجود ندارد.';}
- checks.slice().reverse().slice(0,30).forEach(c=>{const line=document.createElement('div');line.className='entry';const a=document.createElement('span');a.textContent='پیشنهاد '+fa(c.predicted)+' ← نتیجه '+fa(c.actual);const b=document.createElement('strong');b.className=c.predicted===c.actual?'good':'bad';b.textContent=c.predicted===c.actual?'تطابق دقیق':'عدم تطابق';line.append(a,b);history.append(line);});
+ checks.slice().reverse().slice(0,30).forEach(c=>{const line=document.createElement('div');line.className='entry';const a=document.createElement('span');a.textContent='پیشنهاد '+fa(c.predicted)+' ← نتیجه '+fa(c.actual);const b=document.createElement('strong');b.className=c.predicted===c.actual?'good':'bad';b.textContent=isCovered(c)?'داخل پوشش ۵ خانه':'خارج از پوشش';line.append(a,b);history.append(line);});
 }
 function submitNumber(){
  const raw=faDigits($('number').value.trim());
