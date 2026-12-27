@@ -48,7 +48,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
  <strong>بررسی پیشنهادهای قبلی</strong>
  <div id="history" class="history hint">پس از ثبت ۳ عدد، نتایج اینجا نمایش داده می‌شود.</div>
 </section>
-<footer>روش انتخاب: امتیازدهی آزمایشی با وزن بیشتر برای چرخش‌های تازه‌تر و فاصله روی چرخ اروپایی، بر پایه ۳ عدد آخر. برای جلوگیری از تکرار فوری، پیشنهاد قبلی و آخرین نتیجه در صورت وجود گزینه‌های دیگر کنار گذاشته می‌شوند. آمار موفقیت، افتادن نتیجه در محدوده پنج خانه (دو همسایه هر طرف و عدد مرکزی) را می‌سنجد. این ابزار فقط یک امتیاز آماری آزمایشی می‌سازد؛ در رولت منصفانه هر چرخش مستقل است و هیچ روشی نتیجه بعدی را پیش‌بینی یا برد را تضمین نمی‌کند.</footer>
+<footer>روش انتخاب: امتیازدهی آزمایشی با وزن بیشتر برای چرخش‌های تازه‌تر و فاصله روی چرخ اروپایی، بر پایه ۳ عدد آخر. سه عدد آخرِ واردشده از گزینه پاسخ کنار گذاشته می‌شوند؛ پیشنهاد قبلی نیز برای تنوع کنار گذاشته می‌شود. آمار موفقیت، افتادن نتیجه در محدوده پنج خانه (دو همسایه هر طرف و عدد مرکزی) را می‌سنجد. این ابزار فقط یک امتیاز آماری آزمایشی می‌سازد؛ در رولت منصفانه هر چرخش مستقل است و هیچ روشی نتیجه بعدی را پیش‌بینی یا برد را تضمین نمی‌کند.</footer>
 </main>
 <script>
 'use strict';
@@ -82,11 +82,11 @@ function analyze(){
  const seed=sample.reduce((v,n,i)=>(v*31+(n+1)*(i+3))%1000003,7);
  const lastCheck=checks.length?checks[checks.length-1]:null;
  const previousSuggestion=lastCheck?lastCheck.predicted:null;
- const latestSpin=sample[sample.length-1];
- // برای تنوع خروجی، پیشنهاد قبلی و آخرین نتیجه را کنار می‌گذاریم؛
- // اگر گزینه‌ای نماند، محدودیت‌ها برداشته می‌شوند.
- let candidates=wheel.filter(n=>n!==previousSuggestion&&n!==latestSpin);
- if(!candidates.length)candidates=wheel.filter(n=>n!==previousSuggestion);
+ const recentNumbers=new Set(sample);
+ // سه عدد واردشده جزو پاسخ پیشنهادی نمی‌شوند تا خروجی با ورودی‌ها اشتباه نشود.
+ // پیشنهاد قبلی نیز برای تنوع، در صورت وجود گزینه‌های دیگر کنار گذاشته می‌شود.
+ let candidates=wheel.filter(n=>!recentNumbers.has(n)&&n!==previousSuggestion);
+ if(!candidates.length)candidates=wheel.filter(n=>!recentNumbers.has(n));
  if(!candidates.length)candidates=wheel.slice();
  candidates.sort((a,b)=>{
    const delta=scores[b]-scores[a];
@@ -95,7 +95,7 @@ function analyze(){
    return ta-tb;
  });
  const chosen=candidates[0];
- return {number:chosen,score:scores[chosen],previousSuggestion,latestSpin};
+ return {number:chosen,score:scores[chosen],previousSuggestion,recentNumbers:Array.from(recentNumbers)};
 }
 function pocketDistance(a,b){
  const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
@@ -105,7 +105,7 @@ function isCovered(c){return pocketDistance(c.predicted,c.actual)<=2;}
 function render(){
  const prediction=analyze();
  $('liveResult').textContent=prediction===null?'—':fa(prediction.number);
- $('liveHint').textContent=prediction===null?'برای شروع ۳ عدد ثبت کن':'بالاترین امتیاز در روش آزمایشی؛ پیشنهاد قبلی و آخرین نتیجه کنار گذاشته شدند';
+ $('liveHint').textContent=prediction===null?'برای شروع ۳ عدد ثبت کن':'امتیازدهی بر اساس سه عدد آخر؛ خود این سه عدد در پاسخ انتخاب نمی‌شوند';
  $('total').textContent=fa(spins.length);
  const hits=checks.filter(isCovered).length;
  $('hits').textContent=fa(hits);
