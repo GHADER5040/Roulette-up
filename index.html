@@ -48,7 +48,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
  <strong>بررسی پیشنهادهای قبلی</strong>
  <div id="history" class="history hint">پس از ثبت ۱۰ عدد، نتایج اینجا نمایش داده می‌شود.</div>
 </section>
-<footer>روش انتخاب: رتبه‌بندی بر اساس تعداد تکرار هر عدد در ۱۰ نتیجهٔ آخر؛ عددهای کم‌تکرارتر در اولویت قرار می‌گیرند و عدد آخر به‌همراه دو همسایهٔ چپ و راستش از خروجی کنار گذاشته می‌شوند. تاریخچه نامحدود می‌ماند. این روش فقط یک شاخص توصیفی از گذشته است و احتمال واقعی عددها را تغییر نمی‌دهد؛ در رولت منصفانه هیچ روشی با تکیه بر نتایج قبلی نمی‌تواند چرخش بعدی را پیش‌بینی یا برد را تضمین کند.</footer>
+<footer>روش انتخاب: امتیازدهی وزن‌دار به ۱۰ نتیجهٔ آخر؛ نتیجه‌های تازه‌تر وزن بیشتری دارند و در تساوی، پنج نتیجهٔ آخر و آخرین زمان دیده‌شدن عدد بررسی می‌شود. دو همسایهٔ چرخشی نتیجهٔ آخر کنار گذاشته می‌شوند. این فقط رتبه‌بندی گذشته است و احتمال واقعی یا نتیجهٔ بعدی رولت را پیش‌بینی نمی‌کند.</footer>
 </main>
 <script>
 'use strict';
@@ -64,33 +64,40 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&
 function analyze(){
  const sample=spins.slice(-10);
  if(sample.length<10)return null;
- const counts=Array(37).fill(0);
- sample.forEach(n=>counts[n]++);
  const last=sample[sample.length-1];
  const wheelDistance=(a,b)=>{
    const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
    return Math.min(d,37-d);
  };
- // عدد آخر و دو خانهٔ چپ و راست آن از پیشنهاد کنار گذاشته می‌شوند
- // تا خروجی صرفاً همسایهٔ نتیجهٔ آخر نباشد.
- let candidates=wheel.filter(n=>wheelDistance(n,last)>2);
- // از تکرار پیشنهاد قبلی جلوگیری می‌کنیم، اگر گزینه‌های دیگری موجود باشند.
- const previousSuggestion=checks.length?checks[checks.length-1].predicted:null;
- if(candidates.length>1 && previousSuggestion!==null){
-   const alternatives=candidates.filter(n=>n!==previousSuggestion);
-   if(alternatives.length)candidates=alternatives;
- }
+ // امتیازدهی وزن‌دار: نتیجهٔ تازه‌تر وزن بیشتری می‌گیرد (۱ تا ۱۰).
+ // این فقط یک روش رتبه‌بندی داده‌های گذشته است، نه پیش‌بینی قطعی.
+ const weighted=Array(37).fill(0);
+ const recentCount=Array(37).fill(0);
+ const lastSeen=Array(37).fill(-1);
+ sample.forEach((n,i)=>{
+   const weight=i+1;
+   weighted[n]+=weight;
+   recentCount[n]++;
+   lastSeen[n]=i;
+ });
+ // از پیشنهاد در فاصلهٔ دو خانه‌ای نتیجهٔ آخر خودداری می‌شود.
+ const candidates=wheel.filter(n=>wheelDistance(n,last)>2);
  if(!candidates.length)return null;
  const seed=sample.reduce((v,n,i)=>(v*31+(n+1)*(i+3))%1000003,7);
  candidates.sort((a,b)=>{
-   // فقط فراوانی ۱۰ نتیجهٔ اخیر را رتبه‌بندی می‌کنیم؛ کم‌تکرارتر بالاتر است.
-   const diff=counts[a]-counts[b];
+   // اول کمترین امتیاز وزن‌دار، سپس کمترین تکرار در پنج نتیجهٔ آخر،
+   // سپس عددی که مدت بیشتری در نمونه دیده نشده است.
+   const diff=weighted[a]-weighted[b];
    if(diff!==0)return diff;
+   const recentA=sample.slice(-5).filter(n=>n===a).length;
+   const recentB=sample.slice(-5).filter(n=>n===b).length;
+   if(recentA!==recentB)return recentA-recentB;
+   if(lastSeen[a]!==lastSeen[b])return lastSeen[a]-lastSeen[b];
    const ta=(a*2654435761+seed)>>>0, tb=(b*2654435761+seed)>>>0;
    return ta-tb;
  });
  const chosen=candidates[0];
- return {number:chosen,score:10-counts[chosen],sampleSize:sample.length};
+ return {number:chosen,score:55-weighted[chosen],sampleSize:sample.length};
 }
 function pocketDistance(a,b){
  const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
