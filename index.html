@@ -28,15 +28,15 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
 <section class="card">
  <div class="entry-grid">
   <div class="entry-box"><label for="number">۱. عددی که از رولت آمده</label><input id="number" inputmode="numeric" autocomplete="off" placeholder="۰ تا ۳۶" maxlength="2"></div>
-  <div class="entry-box"><label>۲. عدد تحلیل برای چرخش بعد</label><div id="liveResult" class="analysis-value" aria-live="polite">—</div><div class="hint" id="liveHint" style="text-align:center">پس از ثبت ۱۰ عدد</div></div>
+  <div class="entry-box"><label>۲. عدد تحلیل برای چرخش بعد</label><div id="liveResult" class="analysis-value" aria-live="polite">—</div><div class="hint" id="liveHint" style="text-align:center">پس از ثبت ۳ عدد</div></div>
  </div>
  <button class="primary" id="submit">ثبت عدد و تحلیل فوری</button>
  <div class="actions"><button class="secondary" id="undo" disabled>حذف آخرین عدد</button><button class="danger" id="clear">پاک‌کردن همه اعداد</button></div>
- <div id="status" class="status" aria-live="polite">۱۰ عدد اول را وارد کن؛ از عدد یازدهم به بعد، با هر ثبت تحلیل تازه می‌شود.</div>
+ <div id="status" class="status" aria-live="polite">۳ عدد اول را وارد کن؛ از عدد چهارم به بعد، با هر ثبت تحلیل تازه می‌شود.</div>
 </section>
 <section class="card">
  <strong>تاریخچه اعداد ثبت‌شده</strong>
- <div class="hint">تعداد کل نامحدود است؛ محاسبه فقط از ۱۰ عدد آخر استفاده می‌کند.</div>
+ <div class="hint">تعداد کل نامحدود است؛ محاسبه با ۳ عدد شروع می‌شود و حداکثر از ۱۰ عدد آخر استفاده می‌کند.</div>
  <div id="historyNumbers" class="chips"></div>
  <div class="stats">
   <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
@@ -63,7 +63,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,checks}));}ca
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);checks=Array.isArray(d.checks)?d.checks.filter(c=>c&&Number.isInteger(c.predicted)&&Number.isInteger(c.actual)):[];}}catch(e){spins=[];checks=[];}}
 function analyze(){
  const sample=spins.slice(-10);
- if(sample.length<10)return null;
+ if(sample.length<3)return null;
  const last=sample[sample.length-1];
  const wheelDistance=(a,b)=>{
    const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
@@ -107,7 +107,7 @@ function isCovered(c){return pocketDistance(c.predicted,c.actual)<=2;}
 function render(){
  const prediction=analyze();
  $('liveResult').textContent=prediction===null?'—':fa(prediction.number);
- $('liveHint').textContent=prediction===null?(spins.length<10?'برای شروع ۱۰ عدد ثبت کن':'همه اعداد ۰ تا ۳۶ قبلاً ثبت شده‌اند؛ عدد تکراری نمایش داده نمی‌شود'):'رتبه‌بندی آماری بر پایه ۱۰ عدد آخر؛ دو همسایهٔ عدد آخر حذف شده‌اند';
+ $('liveHint').textContent=prediction===null?(spins.length<3?'برای شروع ۳ عدد ثبت کن':'همه اعداد ۰ تا ۳۶ قبلاً ثبت شده‌اند؛ عدد تکراری نمایش داده نمی‌شود'):'رتبه‌بندی آماری بر پایه حداکثر ۱۰ عدد آخر؛ با ۳ عدد شروع می‌شود و دو همسایهٔ عدد آخر حذف شده‌اند';
  $('total').textContent=fa(spins.length);
  const hits=checks.filter(isCovered).length;
  $('hits').textContent=fa(hits);
@@ -125,7 +125,7 @@ function submitNumber(){
  const actual=Number(raw),previous=analyze();
  if(previous!==null)checks.push({predicted:previous.number,actual});
  spins.push(actual);save();render();$('number').value='';$('number').focus();
- if(spins.length<10)say('ثبت شد. '+fa(10-spins.length)+' عدد دیگر تا شروع تحلیل مانده است.');
+ if(spins.length<3)say('ثبت شد. '+fa(3-spins.length)+' عدد دیگر تا شروع تحلیل مانده است.');
  else say('عدد ثبت شد؛ رتبه‌بندی با ۱۰ نتیجهٔ آخر دوباره محاسبه شد.');
 }
 function undoLast(){
