@@ -24,7 +24,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
 </style>
 </head>
 <body><main>
-<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت اروپایی</h1><div class="muted">ثبت چرخش‌ها و محاسبه دوباره پس از هر عدد</div></header>
+<header class="head"><div class="logo">🎯</div><h1>تحلیلگر رولت اروپایی</h1><div class="muted">تحلیل حرکت سه نتیجهٔ آخر روی ترتیب واقعی چرخ اروپایی</div></header>
 <section class="card">
  <div class="entry-grid">
   <div class="entry-box"><label for="number">۱. عددی که از رولت آمده</label><input id="number" inputmode="numeric" autocomplete="off" placeholder="۰ تا ۳۶" maxlength="2"></div>
@@ -32,11 +32,11 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
  </div>
  <button class="primary" id="submit">ثبت عدد و تحلیل فوری</button>
  <div class="actions"><button class="secondary" id="undo" disabled>حذف آخرین عدد</button><button class="danger" id="clear">پاک‌کردن همه اعداد</button></div>
- <div id="status" class="status" aria-live="polite">۳ عدد اول را وارد کن؛ از عدد چهارم به بعد، با هر ثبت تحلیل تازه می‌شود.</div>
+ <div id="status" class="status" aria-live="polite">سه عدد آخر را وارد کن؛ از عدد سوم به بعد، حرکت روی چرخ محاسبه می‌شود.</div>
 </section>
 <section class="card">
  <strong>تاریخچه اعداد ثبت‌شده</strong>
- <div class="hint">تعداد کل نامحدود است؛ محاسبه با ۳ عدد شروع می‌شود و حداکثر از ۱۰ عدد آخر استفاده می‌کند.</div>
+ <div class="hint">تاریخچه نامحدود است؛ محاسبه فقط با سه عدد آخر انجام می‌شود.</div>
  <div id="historyNumbers" class="chips"></div>
  <div class="stats">
   <div class="stat"><b id="total">۰</b><span class="hint">کل چرخش‌ها</span></div>
@@ -48,7 +48,7 @@ footer{font-size:11px;color:var(--muted);line-height:1.9;margin:16px 3px}
  <strong>بررسی پیشنهادهای قبلی</strong>
  <div id="history" class="history hint">پس از ثبت ۳ عدد، نتایج اینجا نمایش داده می‌شود.</div>
 </section>
-<footer>روش انتخاب: امتیازدهی وزن‌دار به ۱۰ نتیجهٔ آخر؛ نتیجه‌های تازه‌تر وزن بیشتری دارند و در تساوی، پنج نتیجهٔ آخر و آخرین زمان دیده‌شدن عدد بررسی می‌شود. دو همسایهٔ چرخشی نتیجهٔ آخر کنار گذاشته می‌شوند. این فقط رتبه‌بندی گذشته است و احتمال واقعی یا نتیجهٔ بعدی رولت را پیش‌بینی نمی‌کند.</footer>
+<footer>روش آزمایشی: فاصلهٔ جهت‌دار دو حرکت آخر بین سه عدد، روی ترتیب ۳۷ خانه‌ای چرخ اروپایی محاسبه می‌شود. گام بعد با فرض شتاب ثابت (گام بعد = گام دوم + اختلاف دو گام) برآورد می‌شود. این الگوی ریاضیِ گذشته است و نتیجهٔ تصادفی بعدی را تضمین یا به‌طور قابل‌اعتماد پیش‌بینی نمی‌کند.</footer>
 </main>
 <script>
 'use strict';
@@ -61,34 +61,21 @@ function fa(s){return String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d
 function say(s,bad=false){$('status').textContent=s;$('status').className=bad?'status error':'status';}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({spins,checks}));}catch(e){say('ذخیره در مرورگر ممکن نشد.',true);}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.spins)){spins=d.spins.filter(n=>Number.isInteger(n)&&n>=0&&n<=36);checks=Array.isArray(d.checks)?d.checks.filter(c=>c&&Number.isInteger(c.predicted)&&Number.isInteger(c.actual)):[];}}catch(e){spins=[];checks=[];}}
+function signedWheelStep(from,to){
+ const a=wheel.indexOf(from),b=wheel.indexOf(to);
+ return ((b-a+55)%37)-18;
+}
 function analyze(){
- const sample=spins.slice(-10);
+ const sample=spins.slice(-3);
  if(sample.length<3)return null;
- const last=sample[sample.length-1];
- const wheelDistance=(a,b)=>{
-   const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
-   return Math.min(d,37-d);
- };
- const counts=Array(37).fill(0);
- sample.forEach(n=>counts[n]++);
- // عدد آخر و دو خانهٔ چپ و راست آن از پیشنهاد کنار گذاشته می‌شوند
- // تا خروجی صرفاً همسایهٔ نتیجهٔ آخر نباشد.
- let candidates=wheel.filter(n=>wheelDistance(n,last)>2);
- // پیشنهادهای چند دور اخیر را موقتاً کنار می‌گذاریم تا خروجی مدام تکرار نشود.
- const recentSuggestions=checks.slice(-5).map(c=>c.predicted);
- const freshCandidates=candidates.filter(n=>!recentSuggestions.includes(n));
- if(freshCandidates.length)candidates=freshCandidates;
- if(!candidates.length)return null;
- const seed=sample.reduce((v,n,i)=>(v*31+(n+1)*(i+3))%1000003,7);
- candidates.sort((a,b)=>{
-   // فقط فراوانی ۱۰ نتیجهٔ اخیر را رتبه‌بندی می‌کنیم؛ کم‌تکرارتر بالاتر است.
-   const diff=counts[a]-counts[b];
-   if(diff!==0)return diff;
-   const ta=(a*2654435761+seed)>>>0, tb=(b*2654435761+seed)>>>0;
-   return ta-tb;
- });
- const chosen=candidates[0];
- return {number:chosen,score:10-counts[chosen],sampleSize:sample.length};
+ const [a,b,c]=sample;
+ const step1=signedWheelStep(a,b);
+ const step2=signedWheelStep(b,c);
+ // مدل حرکت با شتاب ثابت روی ترتیب چرخ:
+ // گام بعد = گام اخیر + (گام اخیر - گام قبلی)
+ const nextStep=step2+(step2-step1);
+ const nextIndex=(wheel.indexOf(c)+nextStep%37+37)%37;
+ return {number:wheel[nextIndex],step1,step2,nextStep,sampleSize:3};
 }
 function pocketDistance(a,b){
  const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
@@ -98,7 +85,7 @@ function isCovered(c){return pocketDistance(c.predicted,c.actual)<=2;}
 function render(){
  const prediction=analyze();
  $('liveResult').textContent=prediction===null?'—':fa(prediction.number);
- $('liveHint').textContent=prediction===null?(spins.length<3?'برای شروع ۳ عدد ثبت کن':'همه اعداد ۰ تا ۳۶ قبلاً ثبت شده‌اند؛ عدد تکراری نمایش داده نمی‌شود'):'رتبه‌بندی آماری بر پایه حداکثر ۱۰ عدد آخر؛ با ۳ عدد شروع می‌شود و دو همسایهٔ عدد آخر حذف شده‌اند';
+ $('liveHint').textContent=prediction===null?'برای شروع ۳ عدد ثبت کن':'گام اول: '+fa(prediction.step1)+'، گام دوم: '+fa(prediction.step2)+'، گام برآوردی بعد: '+fa(prediction.nextStep);
  $('total').textContent=fa(spins.length);
  const hits=checks.filter(isCovered).length;
  $('hits').textContent=fa(hits);
@@ -117,7 +104,7 @@ function submitNumber(){
  if(previous!==null)checks.push({predicted:previous.number,actual});
  spins.push(actual);save();render();$('number').value='';$('number').focus();
  if(spins.length<3)say('ثبت شد. '+fa(3-spins.length)+' عدد دیگر تا شروع تحلیل مانده است.');
- else say('عدد ثبت شد؛ رتبه‌بندی با ۱۰ نتیجهٔ آخر دوباره محاسبه شد.');
+ else say('عدد ثبت شد؛ فرمول حرکت سه عدد آخر روی چرخ دوباره محاسبه شد.');
 }
 function undoLast(){
  if(!spins.length)return;
@@ -131,7 +118,7 @@ function clearAll(){
  spins=[];checks=[];save();render();say('همه اعداد پاک شدند.');
 }
 load();render();
-if(spins.length)say('تاریخچه قبلی بازیابی شد؛ عدد بعدی را وارد کن.');
+if(spins.length)say('تاریخچه قبلی بازیابی شد؛ تحلیل فقط از سه عدد آخر استفاده می‌کند.');
 $('submit').addEventListener('click',submitNumber);
 $('undo').addEventListener('click',undoLast);
 $('clear').addEventListener('click',clearAll);
