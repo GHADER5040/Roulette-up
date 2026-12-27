@@ -82,12 +82,12 @@ function analyze(){
  const seed=sample.reduce((v,n,i)=>(v*31+(n+1)*(i+3))%1000003,7);
  const lastCheck=checks.length?checks[checks.length-1]:null;
  const previousSuggestion=lastCheck?lastCheck.predicted:null;
- const recentNumbers=new Set(sample);
- // سه عدد واردشده جزو پاسخ پیشنهادی نمی‌شوند تا خروجی با ورودی‌ها اشتباه نشود.
- // پیشنهاد قبلی نیز برای تنوع، در صورت وجود گزینه‌های دیگر کنار گذاشته می‌شود.
- let candidates=wheel.filter(n=>!recentNumbers.has(n)&&n!==previousSuggestion);
- if(!candidates.length)candidates=wheel.filter(n=>!recentNumbers.has(n));
- if(!candidates.length)candidates=wheel.slice();
+ const enteredNumbers=new Set(spins);
+ // هیچ عددی که کاربر قبلاً از چرخ ثبت کرده، به‌عنوان تحلیل نمایش داده نمی‌شود.
+ // اگر تمام ۳۷ عدد قبلاً وارد شده باشند، به‌جای نمایش عدد ورودی، نتیجه خالی می‌ماند.
+ let candidates=wheel.filter(n=>!enteredNumbers.has(n)&&n!==previousSuggestion);
+ if(!candidates.length)candidates=wheel.filter(n=>!enteredNumbers.has(n));
+ if(!candidates.length)return null;
  candidates.sort((a,b)=>{
    const delta=scores[b]-scores[a];
    if(Math.abs(delta)>1e-10)return delta;
@@ -95,7 +95,7 @@ function analyze(){
    return ta-tb;
  });
  const chosen=candidates[0];
- return {number:chosen,score:scores[chosen],previousSuggestion,recentNumbers:Array.from(recentNumbers)};
+ return {number:chosen,score:scores[chosen],previousSuggestion};
 }
 function pocketDistance(a,b){
  const d=Math.abs(wheel.indexOf(a)-wheel.indexOf(b));
@@ -105,7 +105,7 @@ function isCovered(c){return pocketDistance(c.predicted,c.actual)<=2;}
 function render(){
  const prediction=analyze();
  $('liveResult').textContent=prediction===null?'—':fa(prediction.number);
- $('liveHint').textContent=prediction===null?'برای شروع ۳ عدد ثبت کن':'امتیازدهی بر اساس سه عدد آخر؛ خود این سه عدد در پاسخ انتخاب نمی‌شوند';
+ $('liveHint').textContent=prediction===null?(spins.length<3?'برای شروع ۳ عدد ثبت کن':'همه اعداد ۰ تا ۳۶ قبلاً ثبت شده‌اند؛ عدد تکراری نمایش داده نمی‌شود'):'تحلیل با سه عدد آخر؛ هیچ عدد ثبت‌شده‌ای در خروجی تکرار نمی‌شود';
  $('total').textContent=fa(spins.length);
  const hits=checks.filter(isCovered).length;
  $('hits').textContent=fa(hits);
@@ -123,7 +123,7 @@ function submitNumber(){
  const actual=Number(raw),previous=analyze();
  if(previous!==null)checks.push({predicted:previous.number,actual});
  spins.push(actual);save();render();$('number').value='';$('number').focus();
- if(spins.length<10)say('ثبت شد. '+fa(10-spins.length)+' عدد دیگر تا شروع تحلیل مانده است.');
+ if(spins.length<3)say('ثبت شد. '+fa(3-spins.length)+' عدد دیگر تا شروع تحلیل مانده است.');
  else say('عدد ثبت شد و تحلیل ۳ چرخش آخر دوباره محاسبه شد.');
 }
 function undoLast(){
