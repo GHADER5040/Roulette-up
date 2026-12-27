@@ -74,12 +74,10 @@ function analyze(){
  // عدد آخر و دو خانهٔ چپ و راست آن از پیشنهاد کنار گذاشته می‌شوند
  // تا خروجی صرفاً همسایهٔ نتیجهٔ آخر نباشد.
  let candidates=wheel.filter(n=>wheelDistance(n,last)>2);
- // از تکرار پیشنهاد قبلی جلوگیری می‌کنیم، اگر گزینه‌های دیگری موجود باشند.
- const previousSuggestion=checks.length?checks[checks.length-1].predicted:null;
- if(candidates.length>1 && previousSuggestion!==null){
-   const alternatives=candidates.filter(n=>n!==previousSuggestion);
-   if(alternatives.length)candidates=alternatives;
- }
+ // پیشنهادهای چند دور اخیر را موقتاً کنار می‌گذاریم تا خروجی مدام تکرار نشود.
+ const recentSuggestions=checks.slice(-5).map(c=>c.predicted);
+ const freshCandidates=candidates.filter(n=>!recentSuggestions.includes(n));
+ if(freshCandidates.length)candidates=freshCandidates;
  if(!candidates.length)return null;
  const seed=sample.reduce((v,n,i)=>(v*31+(n+1)*(i+3))%1000003,7);
  candidates.sort((a,b)=>{
